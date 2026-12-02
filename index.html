@@ -120,6 +120,7 @@ h1 { margin: 0; font-size: 26px; line-height: 1.12; font-weight: 800; letter-spa
 .tag { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
 .tag.eng { background: var(--eng-soft); color: var(--eng); }
 .tag.be { background: var(--book-soft); color: var(--book); }
+.tag.mt { background: var(--accent); color: var(--on-accent); }
 .free { font-size: 13px; color: var(--muted); padding: 8px 0; border-top: 1px solid var(--line); }
 .day.is-today { background: var(--accent-soft); border-radius: 12px; padding: 8px 12px 4px; margin: 0 -12px; }
 .day.is-today .slot, .day.is-today .free { border-color: transparent; }
@@ -576,6 +577,11 @@ function totalCard(cls, c, isEng) {
 }
 
 /* ===================== кабинет студента ===================== */
+function meetSlotsHtml(d) {
+  return D.mSer.filter(function (m) { return m.weekday === d; }).map(function (m) {
+    return '<div class="slot"><div class="time">' + (m.start_time ? hhmm(m.start_time) : '—') + '<small>' + (m.start_time ? '' : mx('tbd')) + '</small></div><div><div class="t">' + esc((S.lang === 'kk' ? m.title_kk : m.title_ru) || mx('kind')[m.kind]) + '</div><span class="tag mt">' + mx('meet') + '</span></div></div>';
+  }).join('');
+}
 function viewSchedule(stu) {
   var jsDay = new Date().getDay(), today = jsDay === 0 ? 7 : jsDay;
   var mine = D.slots.filter(function (s) {
@@ -586,7 +592,9 @@ function viewSchedule(stu) {
   for (var d = 1; d <= 7; d++) {
     var items = mine.filter(function (s) { return s.weekday === d; });
     out += '<section class="day' + (d === today ? ' is-today' : '') + '"><div class="dayhead"><h3>' + DAYS[S.lang][d - 1] + '</h3>' + (d === today ? '<span class="today">' + t('today') + '</span>' : '') + '</div>';
-    if (!items.length) out += '<div class="free">' + t('noClass') + '</div>';
+    var ms = stu.id === S.uid ? meetSlotsHtml(d) : '';
+    if (!items.length && !ms) out += '<div class="free">' + t('noClass') + '</div>';
+    out += ms;
     items.forEach(function (s) {
       out += '<div class="slot"><div class="time">' + hhmm(s.start_time) + '<small>' + hhmm(s.end_time) + '</small></div><div><div class="t">' + esc(s.title) + '</div><span class="tag ' + (s.kind === 'english' ? 'eng' : 'be') + '">' + (s.kind === 'english' ? t('eng') : esc(s.note || '')) + '</span></div></div>';
     });
@@ -788,15 +796,17 @@ function viewDetail() {
 /* ===================== всё расписание академии (админ) ===================== */
 function viewFullSchedule() {
   var jsDay = new Date().getDay(), today = jsDay === 0 ? 7 : jsDay;
-  var f = S.sf, all = D.slots.filter(function (s) { return f === 'all' || (f === 'english' ? s.kind === 'english' : s.kind === 'book_edu'); })
+  var f = S.sf, all = D.slots.filter(function (s) { return f !== 'meet' && (f === 'all' || (f === 'english' ? s.kind === 'english' : s.kind === 'book_edu')); })
     .sort(function (a, b) { return a.weekday - b.weekday || String(a.start_time).localeCompare(String(b.start_time)); });
-  var out = '<div class="seg wide" role="group">' + [['all', t('allLbl')], ['book_edu', t('book') + ' · ' + t('edu')], ['english', t('eng')]].map(function (x) {
+  var out = '<div class="seg wide" role="group">' + [['all', t('allLbl')], ['book_edu', t('book') + ' · ' + t('edu')], ['english', t('eng')], ['meet', mx('meet')]].map(function (x) {
     return '<button type="button" data-sf="' + x[0] + '" aria-pressed="' + (f === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>';
   var days = '';
   for (var d = 1; d <= 7; d++) {
     var items = all.filter(function (s) { return s.weekday === d; });
     days += '<section class="day' + (d === today ? ' is-today' : '') + '"><div class="dayhead"><h3>' + DAYS[S.lang][d - 1] + '</h3>' + (d === today ? '<span class="today">' + t('today') + '</span>' : '') + '</div>';
-    if (!items.length) days += '<div class="free">' + t('noClass') + '</div>';
+    var mss = (f === 'all' || f === 'meet') ? meetSlotsHtml(d) : '';
+    if (!items.length && !mss) days += '<div class="free">' + t('noClass') + '</div>';
+    days += mss;
     items.forEach(function (s) {
       days += '<div class="slot"><div class="time">' + hhmm(s.start_time) + '<small>' + hhmm(s.end_time) + '</small></div><div><div class="t">' + esc(s.title) + '</div><span class="tag ' + (s.kind === 'english' ? 'eng' : 'be') + '">' + (s.kind === 'english' ? t('eng') : esc(s.note || t('book') + ' · ' + t('edu'))) + '</span></div></div>';
     });
@@ -834,7 +844,7 @@ function navKeys() {
   var me = D.students[S.uid];
   if (!isStaff()) return me ? cabinetTabs(me) : [];
   var k = []; if (me) k.push('me'); k.push('grades'); if (S.admin) { k.push('students'); k.push('months'); k.push('schedule'); k.push('site'); }
-  if (D.mSer.length) k.push('meet');
+  if (D.mSer.length) { if (!S.admin) k.push('schedule'); k.push('meet'); }
   return k;
 }
 function curKey() { return isStaff() ? S.nav : S.tab; }
