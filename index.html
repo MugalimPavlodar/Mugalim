@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Кабинет Mugalim Academy</title>
-<meta name="theme-color" content="#0E151B">
+<meta name="theme-color" content="#0B0B0B">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 :root {
-  --bg: #0E151B; --surface: #16212A; --ink: #F4F6F8; --muted: #9AA8B3; --line: #26343F;
-  --accent: #F9C112; --accent-soft: #2B2610; --on-accent: #111A21;
+  --bg: #0B0B0B; --surface: #151515; --ink: #F4F6F8; --muted: #A3A3A3; --line: #2B2B2B;
+  --accent: #F9C112; --accent-soft: #2A2410; --on-accent: #111A21;
   --book: #5FD1A0; --book-soft: #1B3328; --edu: #F3A06A; --edu-soft: #3A2616; --eng: #8DB0FF; --eng-soft: #1D2A4A;
   --bad: #FF8A80;
   --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -169,15 +169,15 @@ input.cell:disabled { background: transparent; border-color: transparent; color:
 .back { align-self: flex-start; }
 @media (prefers-reduced-motion: reduce) { .ring .arc, .toast { transition: none; } }
 /* ===================== приветственная страница ===================== */
-html.w-on body { padding: 0; background: #0E151B; color: #F4F6F8; }
+html.w-on body { padding: 0; background: #0B0B0B; color: #F4F6F8; }
 html.w-on .app { display: none; }
-#welcome { --wy: #F9C112; --wbg: #0E151B; --ws: #16212A; --wl: #26343F; --wm: #9AA8B3; --wt: #F4F6F8;
+#welcome { --wy: #F9C112; --wbg: #0B0B0B; --ws: #151515; --wl: #2B2B2B; --wm: #A3A3A3; --wt: #F4F6F8;
   background: var(--wbg); color: var(--wt); min-height: 100vh; font-size: 16px; line-height: 1.55; overflow-x: hidden; }
 #welcome * { box-sizing: border-box; }
 #welcome a { color: inherit; text-decoration: none; }
 #welcome button { color: inherit; }
 .w-in { max-width: 1080px; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
-.w-head { position: sticky; top: 0; z-index: 20; background: rgba(14,21,27,.93); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--wl); padding-top: env(safe-area-inset-top, 0px); }
+.w-head { position: sticky; top: 0; z-index: 20; background: rgba(11,11,11,.93); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--wl); padding-top: env(safe-area-inset-top, 0px); }
 .w-head .w-in { display: flex; align-items: center; gap: 14px; min-height: 64px; }
 .w-logo { display: flex; align-items: center; gap: 10px; cursor: pointer; background: none; border: 0; padding: 0; text-align: left; }
 .w-logo img { height: 38px; width: auto; display: block; }
@@ -311,11 +311,11 @@ html.w-on .app { display: none; }
 .mk-t { border-collapse: separate; border-spacing: 0; font-size: 13px; min-width: 100%; }
 .mk-t th, .mk-t td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 0; text-align: center; white-space: nowrap; }
 .mk-t thead th { position: sticky; top: 0; background: var(--surface); font-size: 11.5px; padding: 6px 4px; min-width: 44px; color: var(--muted); }
-.mk-t th.cur { color: var(--accent); }
+.mk-t th.cur { color: var(--accent-text); }
 .mk-t .nm { position: sticky; left: 0; z-index: 1; background: var(--surface); text-align: left; padding: 8px 10px; min-width: 150px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .mk-t thead .nm { z-index: 2; }
 .mk-t .tot { padding: 0 6px; color: var(--muted); font-weight: 700; min-width: 40px; }
-.mk-t .grp td { background: var(--bg); text-align: left; padding: 6px 0; font-weight: 700; color: var(--accent); font-size: 12px; }
+.mk-t .grp td { background: var(--bg); text-align: left; padding: 6px 0; font-weight: 700; color: var(--accent-text); font-size: 12px; }
 .mk-t .gt { position: sticky; left: 10px; display: inline-block; }
 .mk-c { width: 100%; min-height: 36px; border: 0; background: transparent; color: var(--ink); font-weight: 700; font-size: 14px; padding: 0; }
 .mk-c.v1 { background: rgba(80, 200, 120, .28); }
@@ -328,6 +328,47 @@ html.w-on .app { display: none; }
 .om-r .nm small { display: block; color: var(--muted); font-size: 12.5px; }
 .om-ok { color: #6fcf97; font-weight: 700; font-size: 13px; }
 .om-no { color: var(--bad); font-weight: 700; font-size: 13px; }
+
+/* темы: чёрно-жёлтая (по умолчанию) и бело-жёлтая */
+:root { --accent-text: var(--accent); }
+html[data-theme="light"] { --bg: #FFFBEF; --surface: #FFFFFF; --ink: #16130A; --muted: #6B6554; --line: #E7DFC6; --accent: #F9C112; --accent-soft: #FFF0B8; --on-accent: #16130A; --accent-text: #8A6500;
+  --book: #1B8A5A; --book-soft: #DDF3E7; --edu: #B8641F; --edu-soft: #FBE6D3; --eng: #3558C8; --eng-soft: #E1E8FB; --bad: #C62828; color-scheme: light; }
+html[data-theme="light"] .brand { background: #16130A; color: #F9C112; }
+html[data-theme="light"] .chip.warn, html[data-theme="light"] .tabs button[aria-current="page"], html[data-theme="light"] .mk-t th.cur, html[data-theme="light"] .mk-t .grp td { color: var(--accent-text); }
+html[data-theme="light"] .mk-c.v1 { background: rgba(40, 160, 90, .22); } html[data-theme="light"] .mk-c.v0 { background: rgba(220, 70, 60, .20); } html[data-theme="light"] .mk-c.vn { background: rgba(120, 120, 120, .18); }
+html[data-theme="light"].w-on body { background: #FFFBEF; color: #16130A; }
+html[data-theme="light"] #welcome { --wbg: #FFFBEF; --ws: #FFFFFF; --wl: #E7DFC6; --wm: #6B6554; --wt: #16130A; color: #16130A; }
+html[data-theme="light"] .w-head { background: rgba(255,251,239,.94); }
+html[data-theme="light"] .w-two p { color: #3C3828; }
+html[data-theme="light"] .w-hero h1 em, html[data-theme="light"] .w-sec h2 em, html[data-theme="light"] .w-num, html[data-theme="light"] .w-logo small, html[data-theme="light"] .w-nav button:hover, html[data-theme="light"] .w-btn.ghost { color: #8A6500 !important; }
+html[data-theme="light"] .w-btn { color: #16130A !important; } html[data-theme="light"] .w-btn.ghost { border-color: #B88A00; }
+html[data-theme="light"] .w-hero img { background: #0B0B0B; border-radius: 26px; padding: 22px 22px 16px; box-sizing: content-box; }
+html[data-theme="light"] .w-logo img, html[data-theme="light"] .w-login img { background: #0B0B0B; border-radius: 10px; padding: 4px; box-sizing: content-box; }
+.th-btn { border: 1px solid var(--muted); background: transparent; color: var(--ink); width: 36px; height: 36px; border-radius: 50%; font-size: 20px; line-height: 1; display: grid; place-items: center; padding: 0; flex: none; }
+#welcome .th-btn { border-color: var(--wm); color: var(--wt); }
+.top { gap: 8px; } .top .th-btn { margin-left: auto; }
+
+.w-lead { font-size: 18px; margin: -6px 0 18px; color: var(--wm); max-width: 680px; }
+.w-gal { columns: 3 240px; column-gap: 12px; }
+.w-gal figure { margin: 0 0 12px; break-inside: avoid; border-radius: 16px; overflow: hidden; border: 1px solid var(--wl); background: var(--ws); }
+.w-gal img { display: block; width: 100%; height: auto; }
+.w-gal figcaption { padding: 8px 12px; font-size: 13.5px; color: var(--wm); }
+
+.fl-box { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.fl-t { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.fl { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.fl-up { cursor: pointer; padding: 6px 10px; border: 1px solid var(--line); border-radius: 9px; font-size: 13px; font-weight: 600; }
+
+.hs-abs { display: flex; align-items: baseline; gap: 10px; }
+.hs-abs b { font-size: 34px; font-weight: 700; line-height: 1; }
+.hs-abs span { color: var(--muted); font-size: 14px; }
+.hs-abs.bad b, .hs-t .bad { color: var(--bad); }
+.hs-t { display: grid; gap: 0; }
+.hs-r { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; font-variant-numeric: tabular-nums; }
+.hs-r span:not(:first-child) { text-align: center; }
+.hs-r.hd { border-top: 0; font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.hs-leg { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.hs-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
 
 /* ===================== IDP ===================== */
 .idp-tb { display: grid; gap: 10px; }
@@ -358,6 +399,11 @@ html.w-on .app { display: none; }
 .idp-info { font-size: 13.5px; color: var(--muted); margin: 0; }
 @media (max-width: 420px) { .ir-g { grid-template-columns: 1fr; } }
 </style>
+<script>
+(function () { var t = 'dark'; try { t = localStorage.getItem('mg_theme') || 'dark'; } catch (e) {} document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-theme-toggle]'); if (!b) return; var n = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', n); try { localStorage.setItem('mg_theme', n); } catch (er) {} var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', n === 'light' ? '#FFFBEF' : '#0B0B0B'); }); })();
+</script>
 </head>
 <body>
 <div id="welcome" hidden></div>
@@ -371,6 +417,7 @@ html.w-on .app { display: none; }
     <input type="file" id="coverfile" accept="image/*" hidden>
     <div class="top">
       <div class="brand">MUGALIM ACADEMY</div>
+      <button type="button" class="th-btn" data-theme-toggle="1" aria-label="Тема / Theme">◐</button>
       <div class="seg" role="group" aria-label="Язык / Тіл">
         <button type="button" data-lang="ru" aria-pressed="true">РУС</button>
         <button type="button" data-lang="kk" aria-pressed="false">ҚАЗ</button>
@@ -686,7 +733,7 @@ function viewIdpOld(stu, ed) {
 function studentBody(stu, tab, staffView) {
   var ed = function (s) { return staffView && editable(stu, s); };
   switch (tab) {
-    case 'schedule': return viewSchedule(stu);
+    case 'schedule': return viewProgress(stu, staffView) + viewSchedule(stu) + (!staffView && stu.id === S.uid ? viewBoxCard() : '');
     case 'book': return viewBook(stu);
     case 'edu': return viewEdu(stu);
     case 'eng': return viewEng(stu);
@@ -793,7 +840,7 @@ function viewGrades() {
 function viewStudents() {
   var q = S.q.trim().toLowerCase();
   var list = Object.keys(D.students).map(function (k) { return D.students[k]; }).sort(byName).filter(function (s) { return !q || pname(s.id).toLowerCase().indexOf(q) >= 0 || (D.profiles[s.id].username || '').indexOf(q) >= 0; });
-  var h = '<input class="t" id="q" type="search" placeholder="' + t('search') + '" value="' + esc(S.q) + '"><div class="list" id="slist">' + studentList(list) + '</div><p class="note">' + t('adminOnlyNote') + '</p>';
+  var h = viewAddStudent() + '<input class="t" id="q" type="search" placeholder="' + t('search') + '" value="' + esc(S.q) + '"><div class="list" id="slist">' + studentList(list) + '</div><p class="note">' + t('adminOnlyNote') + '</p>';
   return h;
 }
 function studentList(list) {
@@ -858,7 +905,7 @@ function viewFullSchedule() {
 
 /* ===================== месяцы (админ) ===================== */
 function viewMonths() {
-  return D.periods.map(function (p) {
+  return viewAddMonth() + D.periods.map(function (p) {
     var h = '<section class="card" data-pid="' + p.id + '"><h2>' + esc(S.lang === 'kk' ? p.name_kk : p.name_ru) + '</h2><p class="kicker">' + t('weights') + '</p><div class="grid2">' +
       [['book', 'wBook'], ['edu', 'wEdu'], ['eng', 'wEng']].map(function (x) {
         return '<label class="f">' + t(x[1]) + '<input class="t" inputmode="numeric" data-w="' + x[0] + '" value="' + Math.round(Number(p['w_' + x[0] + '_exam']) * 100) + '"></label>';
@@ -887,6 +934,7 @@ function navKeys() {
   var k = []; if (me) k.push('me'); k.push('grades'); if (S.admin) { k.push('students'); k.push('months'); k.push('schedule'); k.push('site'); }
   if (D.mSer.length) { if (!S.admin) k.push('schedule'); k.push('meet'); }
   if (S.admin || S.mg.length) k.push('om');
+  if (S.admin || D.plans.length) k.push('plans');
   return k;
 }
 function curKey() { return isStaff() ? S.nav : S.tab; }
@@ -990,6 +1038,7 @@ function render() {
     else if (S.nav === 'site') body = viewSiteAdmin();
     else if (S.nav === 'meet') body = viewMeet();
     else if (S.nav === 'om') body = viewOm();
+    else if (S.nav === 'plans') body = viewPlans();
   } else if (me2) {
     var tb2 = cabinetTabs(me2); if (tb2.indexOf(S.tab) < 0) S.tab = tb2[0];
     body = studentBody(me2, S.tab, false); showPeriod = ['book', 'edu', 'eng', 'spec', 'steps'].indexOf(S.tab) >= 0;
@@ -1008,7 +1057,7 @@ async function go() { try { await loadScores(S.period); } catch (e) { toast(t('l
 async function afterLogin(user) {
   S.uid = user.id; S.loggedIn = true; el('view').innerHTML = '<p class="note">' + t('loading') + '</p>';
   try { await loadAll(); } catch (e) { toast(t('loadErr')); console.error(e); }
-  await loadIdp(); await loadMeet(); await loadNotes(); await loadCal(); await loadOm();
+  await loadIdp(); await loadIdpFiles(); await loadMeet(); await loadNotes(); await loadCal(); await loadOm(); await loadPlans();
   await loadCustomCover(); coverKey = null;
   var keys = navKeys(); S.nav = keys[0] || 'me'; S.tab = (D.students[S.uid] ? cabinetTabs(D.students[S.uid])[0] : 'schedule');
   render();
@@ -1144,7 +1193,7 @@ var LOGO_FULL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAGICAYAAACZc
 var LINKS = { ig: 'https://www.instagram.com/mugalim_pvl', tg: 'https://t.me/+zgVlYpLnIDI5N2Iy', lib: 'https://drive.google.com/drive/folders/1LgYBWuzHTO3XlLbIwXt_rjok0rJ2CcVa' };
 S.page = (location.hash === '#login') ? 'login' : 'welcome';
 S.siteTab = 'idp'; S.siteEdit = null; S.siteDel = null;
-var W = { team: [], news: [], reviews: [], menu: false };
+var W = { team: [], news: [], reviews: [], gallery: [], menu: false };
 ICONS.site = '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-2.6 3-2.6 14 0 17M12 3.5c2.6 3 2.6 14 0 17"/>';
 I18N.ru.site = 'Контент'; I18N.kk.site = 'Мазмұн';
 var WI = {
@@ -1153,9 +1202,12 @@ var WI = {
     enter: 'Войти', enterBig: 'Войти в кабинет', more: 'Узнать больше', toHome: '← На главную',
     hTitle: 'Академия для <em>будущих учителей</em> Павлодара',
     hSub: 'Менторы, индивидуальный план развития, английский и сильная среда — всё в одном месте.',
-    s1: 'студентов в этом семестре', s2: 'предметов', s3: 'уровня английского', s4: 'направлений в IDP',
+    s1: 'студентов в этом семестре', s2: 'предметов', s3: 'уровня английского', s4: 'направлений обучения',
     aTitle: 'Об <em>академии</em>',
     aText: 'Mugalim Academy в Павлодаре объединяет студентов, которые готовятся стать учителями. У каждого есть ментор, расписание занятий, индивидуальный план развития (IDP) и ежемесячная оценка прогресса. Мы учим не только предмету, но и методике, английскому и умению вести за собой.',
+    d5: [['Свой предмет', 'Углублённая работа по предмету, который ты будешь преподавать'], ['Книга', 'Одна книга в месяц: читаем, обсуждаем, сдаём'], ['Английский язык', 'Занятия по уровням от Elementary до IELTS'], ['IDP', 'Индивидуальный план развития: предмет, методика, английский, спорт, хобби'], ['Семинары', 'Встречи, которые растят личность, а не только знания']],
+    dLead: 'Мы готовим не только сильного учителя, но и яркую личность.',
+    gTitle: 'Академия в <em>фото</em>', nGal: 'Фото',
     dTitle: 'Чему мы <em>учим</em>', dSubj: 'Предметы',
     dIdp: 'Индивидуальный план развития (IDP)',
     idp: [['Предмет', 'План и задания по твоему предмету'], ['Методика', 'Подготовка и проведение урока: презентация и КСП'], ['Английский', 'Уровни от Elementary до IELTS'], ['Спорт', 'Свои цели и тренировки'], ['Хобби', 'Своё увлечение и результаты']],
@@ -1171,9 +1223,12 @@ var WI = {
     enter: 'Кіру', enterBig: 'Кабинетке кіру', more: 'Толығырақ', toHome: '← Басты бет',
     hTitle: 'Павлодардың <em>болашақ мұғалімдеріне</em> арналған академия',
     hSub: 'Ментор, жеке даму жоспары, ағылшын тілі және мықты орта — бәрі бір жерде.',
-    s1: 'студент осы семестрде', s2: 'пән', s3: 'ағылшын деңгейі', s4: 'IDP бағыты',
+    s1: 'студент осы семестрде', s2: 'пән', s3: 'ағылшын деңгейі', s4: 'оқу бағыты',
     aTitle: 'Академия <em>туралы</em>',
     aText: 'Павлодардағы Mugalim Academy — мұғалім болуға дайындалып жатқан студенттерді біріктіреді. Әр студенттің менторы, сабақ кестесі, жеке даму жоспары (IDP) және айлық үлгерім бағасы бар. Біз тек пәнді емес, әдістемені, ағылшын тілін және өзгелерді жетелей білуді де үйретеміз.',
+    d5: [['Өз пәнің', 'Өзің оқытатын пән бойынша терең жұмыс'], ['Кітап', 'Айына бір кітап: оқимыз, талқылаймыз, тапсырамыз'], ['Ағылшын тілі', 'Elementary-ден IELTS-ке дейінгі деңгейлер бойынша сабақ'], ['IDP', 'Жеке даму жоспары: пән, әдістеме, ағылшын, спорт, хобби'], ['Семинарлар', 'Білімді ғана емес, тұлғаны өсіретін кездесулер']],
+    dLead: 'Біз тек мықты мұғалімді ғана емес, жарқын тұлғаны да дайындаймыз.',
+    gTitle: 'Академия <em>фотода</em>', nGal: 'Фото',
     dTitle: 'Біз нені <em>үйретеміз</em>', dSubj: 'Пәндер',
     dIdp: 'Жеке даму жоспары (IDP)',
     idp: [['Пән', 'Өз пәнің бойынша жоспар мен тапсырмалар'], ['Әдістеме', 'Сабақты дайындау және өткізу: презентация мен ҚМЖ'], ['Ағылшын тілі', 'Elementary-ден IELTS-ке дейінгі деңгейлер'], ['Спорт', 'Жеке мақсаттар мен жаттығулар'], ['Хобби', 'Өз қызығушылығың мен нәтижелерің']],
@@ -1202,7 +1257,7 @@ var WIC = {
 function ic(p) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>'; }
 function viewLoginPage() {
   return '<header class="w-head"><div class="w-in"><button type="button" class="w-logo" data-w="home" aria-label="Mugalim Academy"><img src="' + LOGO_ICON + '" alt=""><span><b>MUGALIM</b><small>ACADEMY · PAVLODAR</small></span></button>' +
-    '<div class="w-right" style="margin-left:auto"><div class="seg" role="group" aria-label="Язык / Тіл"><button type="button" data-lang="ru" aria-pressed="' + (S.lang === 'ru') + '">РУС</button><button type="button" data-lang="kk" aria-pressed="' + (S.lang === 'kk') + '">ҚАЗ</button></div></div></div></header>' +
+    '<div class="w-right" style="margin-left:auto"><button type="button" class="th-btn" data-theme-toggle="1" aria-label="Theme">◐</button><div class="seg" role="group" aria-label="Язык / Тіл"><button type="button" data-lang="ru" aria-pressed="' + (S.lang === 'ru') + '">РУС</button><button type="button" data-lang="kk" aria-pressed="' + (S.lang === 'kk') + '">ҚАЗ</button></div></div></div></header>' +
     '<div class="w-in"><div class="w-login"><img src="' + LOGO_ICON + '" alt="">' +
     '<form id="loginForm"><h2>' + t('loginTitle') + '</h2>' +
     '<label>' + t('username') + '<input id="lu" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>' +
@@ -1211,14 +1266,14 @@ function viewLoginPage() {
     '<button type="button" class="w-back" data-w="home">' + w('toHome') + '</button></div></div>';
 }
 function viewWelcome() {
-  var secs = [['w-about', 'nAbout'], ['w-dir', 'nDir'], ['w-team', 'nTeam'], ['w-news', 'nNews']];
+  var secs = [['w-about', 'nAbout'], ['w-dir', 'nDir']]; if (W.gallery.length) secs.push(['w-gal', 'nGal']); secs.push(['w-team', 'nTeam'], ['w-news', 'nNews']);
   if (W.reviews.length) secs.push(['w-rev', 'nRev']);
   secs.push(['w-cont', 'nCont']);
   var links = secs.map(function (s) { return '<button type="button" data-w="go" data-to="' + s[0] + '">' + w(s[1]) + '</button>'; }).join('');
   var h = '<header class="w-head"><div class="w-in">' +
     '<button type="button" class="w-logo" data-w="go" data-to="w-top" aria-label="Mugalim Academy"><img src="' + LOGO_ICON + '" alt=""><span><b>MUGALIM</b><small>ACADEMY · PAVLODAR</small></span></button>' +
     '<nav class="w-nav">' + links + '</nav>' +
-    '<div class="w-right"><div class="seg" role="group" aria-label="Язык / Тіл"><button type="button" data-lang="ru" aria-pressed="' + (S.lang === 'ru') + '">РУС</button><button type="button" data-lang="kk" aria-pressed="' + (S.lang === 'kk') + '">ҚАЗ</button></div>' +
+    '<div class="w-right"><button type="button" class="th-btn" data-theme-toggle="1" aria-label="Theme">◐</button><div class="seg" role="group" aria-label="Язык / Тіл"><button type="button" data-lang="ru" aria-pressed="' + (S.lang === 'ru') + '">РУС</button><button type="button" data-lang="kk" aria-pressed="' + (S.lang === 'kk') + '">ҚАЗ</button></div>' +
     '<a class="w-ico" href="' + LINKS.ig + '" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true">' + WIC.ig + '</svg></a>' +
     '<button type="button" class="w-btn" data-w="login">' + w('enter') + '</button>' +
     '<button type="button" class="w-burger" data-w="menu" aria-label="Menu" aria-expanded="' + W.menu + '">' + (W.menu ? '✕' : '☰') + '</button></div></div>' +
@@ -1227,9 +1282,10 @@ function viewWelcome() {
     '<div class="w-cta"><button type="button" class="w-btn big" data-w="login">' + w('enterBig') + '</button><button type="button" class="w-btn big ghost" data-w="go" data-to="w-about">' + w('more') + '</button></div></div></section>';
   h += '<div class="w-in"><div class="w-grid w-stats">' + [['36', 's1'], ['11', 's2'], ['4', 's3'], ['5', 's4']].map(function (x) { return '<div class="w-card"><div class="w-num">' + x[0] + '</div><div class="w-lbl">' + w(x[1]) + '</div></div>'; }).join('') + '</div>';
   h += '<section class="w-sec" id="w-about"><div class="w-two"><h2>' + w('aTitle') + '</h2><p>' + w('aText') + '</p></div></section>';
-  h += '<section class="w-sec" id="w-dir"><h2>' + w('dTitle') + '</h2><div class="w-sub" style="margin-top:0">' + w('dSubj') + '</div><div class="w-chips">' + SUBJ[S.lang].map(function (s) { return '<span>' + s + '</span>'; }).join('') + '</div>' +
+  h += '<section class="w-sec" id="w-dir"><h2>' + w('dTitle') + '</h2><p class="w-lead">' + w('dLead') + '</p><div class="w-grid w-idp">' + w('d5').map(function (x, i) { return '<div class="w-card"><i>' + (i + 1) + '</i><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div><div class="w-sub">' + w('dSubj') + '</div><div class="w-chips">' + SUBJ[S.lang].map(function (s) { return '<span>' + s + '</span>'; }).join('') + '</div>' +
     '<div class="w-sub">' + w('dIdp') + '</div><div class="w-grid w-idp">' + w('idp').map(function (x, i) { return '<div class="w-card"><i>' + (i + 1) + '</i><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>' +
     '<div class="w-sub">' + w('mTitle').replace(/<\/?em>/g, '') + '</div><div class="w-grid w-steps">' + w('steps').map(function (x, i) { return '<div class="w-card"><i>' + (i + 1) + '</i><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div></section>';
+  if (W.gallery.length) h += '<section class="w-sec" id="w-gal"><h2>' + w('gTitle') + '</h2><div class="w-gal">' + W.gallery.map(function (g) { return '<figure><img src="' + esc(g.photo) + '" alt="' + esc(pick(g, 'caption')) + '" loading="lazy">' + (pick(g, 'caption') ? '<figcaption>' + esc(pick(g, 'caption')) + '</figcaption>' : '') + '</figure>'; }).join('') + '</div></section>';
   h += '<section class="w-sec" id="w-team"><h2>' + w('tTitle') + '</h2><div class="w-grid w-team">' + W.team.map(function (r) { return '<div class="w-card">' + avatar(r) + '<b>' + esc(r.name) + '</b><span class="r">' + esc(pick(r, 'role')) + '</span></div>'; }).join('') + '</div></section>';
   var dloc = S.lang === 'kk' ? 'kk-KZ' : 'ru-RU';
   h += '<section class="w-sec" id="w-news"><h2>' + w('nwTitle') + '</h2><div class="w-rail">' + W.news.map(function (r) {
@@ -1251,10 +1307,11 @@ function viewWelcome() {
 }
 async function loadSite() {
   try {
-    var r = await Promise.all([sb.from('site_team').select('*').order('sort'), sb.from('site_news').select('*').order('created_at'), sb.from('site_reviews').select('*').order('sort')]);
+    var r = await Promise.all([sb.from('site_team').select('*').order('sort'), sb.from('site_news').select('*').order('created_at'), sb.from('site_reviews').select('*').order('sort'), sb.from('site_gallery').select('*').order('sort')]);
     if (!r[0].error) W.team = r[0].data || [];
     if (!r[1].error) W.news = (r[1].data || []).slice().reverse();
     if (!r[2].error) W.reviews = r[2].data || [];
+    if (r[3] && !r[3].error) W.gallery = r[3].data || [];
   } catch (e) { console.error(e); }
 }
 function setPage(p) {
@@ -1272,6 +1329,9 @@ var SITE = {
   news: { table: 'site_news', ph: [900, 560], req: 'title_ru',
     t: ['Новости', 'Жаңалықтар'], lab: function (r) { return r.title_ru || r.title_kk; },
     f: [['title_ru', 't', 'Заголовок (рус)', 'Тақырып (рус)'], ['title_kk', 't', 'Заголовок (қаз)', 'Тақырып (қаз)'], ['body_ru', 'a', 'Текст (рус)', 'Мәтін (рус)'], ['body_kk', 'a', 'Текст (қаз)', 'Мәтін (қаз)'], ['link', 't', 'Ссылка «Подробнее» (пусто = Telegram)', 'Сілтеме (бос = Telegram)']] },
+  gallery: { table: 'site_gallery', ph: [900, 600], req: 'photo',
+    t: ['Фото академии', 'Академия фотолары'], lab: function (r) { return r.caption_ru || r.caption_kk || '(фото)'; },
+    f: [['caption_ru', 't', 'Подпись (рус)', 'Жазу (рус)'], ['caption_kk', 't', 'Подпись (қаз)', 'Жазу (қаз)'], ['sort', 'n', 'Порядок (1, 2, 3…)', 'Реті (1, 2, 3…)']] },
   reviews: { table: 'site_reviews', ph: [400, 400], req: 'name',
     t: ['Отзывы', 'Пікірлер'], lab: function (r) { return r.name; },
     f: [['name', 't', 'Имя', 'Аты'], ['sub_ru', 't', 'Подпись (рус), напр. «выпускник 2025»', 'Қолтаңба (рус)'], ['sub_kk', 't', 'Подпись (қаз)', 'Қолтаңба (қаз)'], ['text_ru', 'a', 'Отзыв (рус)', 'Пікір (рус)'], ['text_kk', 'a', 'Отзыв (қаз)', 'Пікір (қаз)'], ['video_url', 't', 'Ссылка на видео (необязательно)', 'Видео сілтемесі (міндетті емес)'], ['sort', 'n', 'Порядок', 'Реті']] }
@@ -1283,8 +1343,9 @@ function captureForm() {
   document.querySelectorAll('[data-f]').forEach(function (n) { S.siteEdit.vals[n.dataset.f] = n.value; });
 }
 function viewSiteAdmin() {
-  var tab = S.siteTab, cfg = SITE[tab], h = '<div class="seg wide" role="group">' + ['idp'].concat(Object.keys(SITE)).map(function (k) { return '<button type="button" data-w="sitetab" data-v="' + k + '" aria-pressed="' + (tab === k) + '">' + (k === 'idp' ? 'IDP' : lk(SITE[k].t[0], SITE[k].t[1])) + '</button>'; }).join('') + '</div>';
+  var tab = S.siteTab, cfg = SITE[tab], h = '<div class="seg wide" role="group">' + ['idp'].concat(Object.keys(SITE)).concat(['box']).map(function (k) { return '<button type="button" data-w="sitetab" data-v="' + k + '" aria-pressed="' + (tab === k) + '">' + (k === 'idp' ? 'IDP' : k === 'box' ? lk('Ящик', 'Жәшік') : lk(SITE[k].t[0], SITE[k].t[1])) + '</button>'; }).join('') + '</div>';
   if (tab === 'idp') return h + viewTplEditor();
+  if (tab === 'box') return h + viewBoxAdmin();
   h += '<p class="note">' + lk('Это то, что видят все на главной странице. Фото сжимается автоматически.', 'Мұны басты беттегі барлығы көреді. Фото автоматты түрде кішірейеді.') + '</p>';
   if (S.siteEdit && S.siteEdit.type === tab) {
     var e = S.siteEdit;
@@ -1356,7 +1417,7 @@ document.addEventListener('click', async function (e) {
   }
   if (a === 'sitesave') {
     captureForm(); var ed = S.siteEdit, v = ed.vals;
-    if (!String(v[cfg.req] || '').trim()) { toast(lk('Заполните обязательное поле', 'Міндетті өрісті толтырыңыз')); return; }
+    if (cfg.req === 'photo' ? !ed.photo : !String(v[cfg.req] || '').trim()) { toast(lk('Заполните обязательное поле', 'Міндетті өрісті толтырыңыз')); return; }
     var p = {};
     cfg.f.forEach(function (f) { var x = v[f[0]]; if (f[1] === 'n') p[f[0]] = parseInt(x, 10) || 0; else p[f[0]] = (x == null || String(x).trim() === '') ? null : String(x).trim(); });
     if (p.link && !safeUrl(p.link)) { toast(lk('Ссылка должна начинаться с https://', 'Сілтеме https:// деп басталуы керек')); return; }
@@ -1404,7 +1465,9 @@ function nextDate(wd) {
   var d = new Date(), js = d.getDay() === 0 ? 7 : d.getDay(), add = (wd - js + 7) % 7; d.setDate(d.getDate() + add);
   return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2);
 }
-function canWriteMeet(k) { return S.admin || D.mMem.some(function (m) { return m.kind === k && m.user_id === S.uid && m.can_write; }); }
+function isDirector() { var p = D.profiles[S.uid]; return !!p && p.username === 'adilkhan.nazym'; }
+function mySides() { if (isDirector()) return ['M', 'F']; var o = []; D.mMem.forEach(function (m) { if (m.user_id === S.uid) { if (m.kind === 'boys' && o.indexOf('M') < 0) o.push('M'); if (m.kind === 'girls' && o.indexOf('F') < 0) o.push('F'); } }); return o; }
+function canWriteMeet(k) { return isDirector() || (k === 'admins' && S.admin) || D.mMem.some(function (m) { return m.kind === k && m.user_id === S.uid && m.can_write; }); }
 function meetTaskHtml(tk, k) {
   var late = !tk.done && tk.due_date && String(tk.due_date).slice(0, 10) < todayIso();
   var mine = tk.assignee_id === S.uid, w = canWriteMeet(k), ask = S.meetDel === 't:' + tk.id;
@@ -1452,18 +1515,18 @@ function viewMeet() {
     var mt = D.mMeet.filter(function (m) { return m.id === tk.meeting_id; })[0]; return meetTaskHtml(tk, mt ? mt.kind : k); }).join('') : '<p class="note">' + mx('none') + '</p>') + '</section>';
   var title = S.lang === 'kk' ? ser.title_kk : ser.title_ru;
   out += '<section class="card"><p class="kicker">' + esc(title || mx('kind')[k]) + '</p>';
-  if (S.admin && ed && ed.type === 'series') {
+  if (canWriteMeet(k) && ed && ed.type === 'series') {
     out += '<div id="mform"><label class="f">' + mx('day') + '<select class="t" data-mf="weekday">' + DAYS[S.lang].map(function (d, i) { return '<option value="' + (i + 1) + '"' + (ser.weekday === i + 1 ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select></label>' +
       '<label class="f">' + mx('time') + '<input class="t" type="time" data-mf="start_time" value="' + esc(hhmm(ser.start_time)) + '"></label>' +
       '<div class="btns"><button type="button" class="solid pink" data-m="save">' + t('save') + '</button><button type="button" class="ghost" data-m="cancel">' + t('cancel') + '</button></div></div>';
   } else {
     out += '<div class="mt-when"><span>' + (ser.weekday ? esc(DAYS[S.lang][ser.weekday - 1]) : '—') + ' · ' + (ser.start_time ? esc(hhmm(ser.start_time)) : mx('tbd')) + '</span>' +
       (ser.weekday ? '<small>' + mx('next') + ': ' + nextDate(ser.weekday) + '</small>' : '') +
-      (S.admin ? '<button type="button" class="ghost" data-m="editser">' + mx('edit') + '</button>' : '') + '</div>';
+      (canWriteMeet(k) ? '<button type="button" class="ghost" data-m="editser">' + mx('edit') + '</button>' : '') + '</div>';
   }
   var mem = D.mMem.filter(function (m) { return m.kind === k; });
   out += '<p class="note">' + mem.map(function (m) { return esc(mName(m.user_id)) + (m.can_write ? ' ✎' : ''); }).join(', ') + '</p>';
-  if (S.admin) {
+  if (canWriteMeet(k)) {
     out += '<button type="button" class="ghost" data-m="memtoggle">' + mx('members') + (S.meetMem ? ' ▴' : ' ▾') + '</button>';
     if (S.meetMem) {
       out += mem.map(function (m) { return '<div class="mt-mem"><span>' + esc(mName(m.user_id)) + '</span><span class="btns"><label><input type="checkbox" data-m="writer" data-uid="' + m.user_id + '"' + (m.can_write ? ' checked' : '') + '> ' + mx('writer') + '</label><button type="button" class="ghost" data-m="delmem" data-uid="' + m.user_id + '">✕</button></span></div>'; }).join('');
@@ -1521,9 +1584,9 @@ document.addEventListener('click', async function (ev) {
 /* ===================== характеристика ментора ===================== */
 var NX = {
   ru: { note: 'Характеристика', hint: 'Видят только вы и админы. Студент не видит. Ограничения по длине нет.', ph: 'Как прошёл месяц: учёба, дисциплина, настроение, на что обратить внимание…',
-    saved: 'Не написано', has: 'Написано', due: 'Пора написать характеристики за', left: 'Не написаны:', upd: 'Обновлено' },
+    fromDec: 'Характеристики ведутся с декабря. Выберите Декабрь вверху.', saved: 'Не написано', has: 'Написано', due: 'Пора написать характеристики за', left: 'Не написаны:', upd: 'Обновлено' },
   kk: { note: 'Мінездеме', hint: 'Тек сіз бен админдер көреді. Студент көрмейді. Ұзындығына шектеу жоқ.', ph: 'Ай қалай өтті: оқу, тәртіп, көңіл-күй, неге назар аудару керек…',
-    saved: 'Жазылмаған', has: 'Жазылған', due: 'Мына ай үшін мінездемелерді жазу керек:', left: 'Жазылмағандар:', upd: 'Жаңартылды' }
+    fromDec: 'Мінездемелер желтоқсаннан басталады. Жоғарыдан Желтоқсанды таңдаңыз.', saved: 'Жазылмаған', has: 'Жазылған', due: 'Мына ай үшін мінездемелерді жазу керек:', left: 'Жазылмағандар:', upd: 'Жаңартылды' }
 };
 function nx(k) { return NX[S.lang][k]; }
 I18N.ru.note = NX.ru.note; I18N.kk.note = NX.kk.note;
@@ -1536,22 +1599,25 @@ function noteOf(sid, pid) { var n = D.notes[sid + '|' + pid]; return n && String
 function viewNote(stu) {
   var P = curPeriod(), n = P ? D.notes[stu.id + '|' + P.id] : null;
   if (!P) return '';
+  if (P.code < NOTES_FROM) return '<section class="card"><p class="note">' + nx('fromDec') + '</p></section>';
   return '<section class="card"><p class="kicker">' + nx('note') + ' · ' + esc(S.lang === 'kk' ? P.name_kk : P.name_ru) + '</p><p class="note">' + nx('hint') + '</p>' +
     '<textarea class="t" rows="9" id="note-text" placeholder="' + esc(nx('ph')) + '">' + esc(n ? n.text : '') + '</textarea>' +
     '<div class="btns" style="margin-top:8px"><button type="button" class="solid pink" data-n="save" data-sid="' + stu.id + '" data-pid="' + P.id + '">' + t('save') + '</button></div>' +
     (n && n.updated_at ? '<p class="note">' + nx('upd') + ': ' + esc(fdate(n.updated_at)) + '</p>' : '') + '</section>';
 }
 /* период, за который пора писать характеристики: последние 7 дней месяца и первые 7 дней следующего, пока не написано */
+var NOTES_FROM = '2026-12';
 function noteDuePeriod() {
   var d = new Date(), y = d.getFullYear(), m = d.getMonth(), day = d.getDate(), last = new Date(y, m + 1, 0).getDate(), code;
   if (day >= last - 6) code = y + '-' + ('0' + (m + 1)).slice(-2);
   else if (day <= 7) { var pm = new Date(y, m - 1, 1); code = pm.getFullYear() + '-' + ('0' + (pm.getMonth() + 1)).slice(-2); }
   else return null;
-  return D.periods.filter(function (p) { return p.code === code; })[0] || null;
+  var P = D.periods.filter(function (p) { return p.code === code; })[0] || null;
+  return P && P.code >= '2026-12' ? P : null;   // характеристики ведём с декабря 2026
 }
 function noteReminder() {
   if (!S.mg.length) return '';
-  var P = noteDuePeriod(); if (!P) return '';
+  var P = noteDuePeriod(); if (!P || P.code < NOTES_FROM) return '';
   var ids = S.mg.map(function (g) { return g.id; });
   var miss = Object.keys(D.students).map(function (k) { return D.students[k]; }).filter(function (s) { return ids.indexOf(s.mentor_group_id) >= 0 && !noteOf(s.id, P.id); }).sort(byName);
   if (!miss.length) return '';
@@ -1653,20 +1719,21 @@ var OX = {
 function ox(k) { return OX[S.lang][k]; }
 I18N.ru.om = OX.ru.om; I18N.kk.om = OX.kk.om;
 ICONS.om = '<circle cx="8.5" cy="8" r="3"/><circle cx="16.5" cy="8" r="3"/><path d="M3 19c.4-3.2 2.7-5 5.5-5s5.1 1.8 5.5 5M13.5 14.3c.9-.2 1.9-.3 3-.3 2.5 0 4.4 1.7 4.8 5"/>';
-var MK_START = '2026-08-31';
+var MK_START = '2026-11-30', MK_END = '2026-12-31';  // только декабрь (неделя 30.11 включает 1–6 декабря)
 D.mk = {}; S.omTab = 'grid'; S.omExtra = {}; S.omScrolled = false;
 async function loadOm() {
   try { var a = await fetchAll('meeting_marks', function (q) { return q.order('week'); }); D.mk = {}; a.forEach(function (m) { D.mk[m.guest_id + '|' + String(m.week).slice(0, 10)] = m.status; }); }
   catch (e) { console.error(e); D.mk = {}; }
 }
 function dIso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function mkCurWeek() { var n = new Date(), js = n.getDay() === 0 ? 7 : n.getDay(); return dIso(new Date(n.getFullYear(), n.getMonth(), n.getDate() - (js - 1))); }
 function mkWeeks() {
-  var out = [], d = new Date(MK_START + 'T00:00:00'), n = new Date(), js = n.getDay() === 0 ? 7 : n.getDay(), cur = new Date(n.getFullYear(), n.getMonth(), n.getDate() - (js - 1));
-  while (d <= cur) { out.push(dIso(d)); d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7); }
+  var out = [], d = new Date(MK_START + 'T00:00:00'), end = new Date(MK_END + 'T00:00:00');
+  while (d <= end) { out.push(dIso(d)); d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7); }
   return out;
 }
 function mkGroups() {   // [{title, ids:[…]}]
-  var groups = [], mine = S.admin ? D.mgroups : S.mg, taken = {};
+  var groups = [], sides = mySides(), mine = S.admin ? D.mgroups.filter(function (g) { return sides.indexOf(g.gender) >= 0; }) : S.mg, taken = {};
   mine.slice().sort(function (a, b) { return (a.course - b.course) || String(a.name).localeCompare(String(b.name)); }).forEach(function (g) {
     var ids = Object.keys(D.students).filter(function (k) { return D.students[k].mentor_group_id === g.id && k !== S.uid; }).sort(function (a, b) { return pname(a).localeCompare(pname(b), 'ru'); });
     ids.forEach(function (k) { taken[k] = 1; });
@@ -1674,7 +1741,7 @@ function mkGroups() {   // [{title, ids:[…]}]
   });
   if (S.admin) {
     var seen = {}, ments = [];
-    D.mgroups.forEach(function (g) { if (g.mentor_id && g.mentor_id !== S.uid && !seen[g.mentor_id]) { seen[g.mentor_id] = 1; ments.push(g.mentor_id); taken[g.mentor_id] = 1; } });
+    D.mgroups.forEach(function (g) { if (sides.indexOf(g.gender) >= 0 && g.mentor_id && g.mentor_id !== S.uid && !seen[g.mentor_id]) { seen[g.mentor_id] = 1; ments.push(g.mentor_id); taken[g.mentor_id] = 1; } });
     if (ments.length) groups.push({ title: ox('staffGrp'), ids: ments.sort(function (a, b) { return pname(a).localeCompare(pname(b), 'ru'); }) });
   }
   var extra = {}; Object.keys(S.omExtra).forEach(function (k) { extra[k] = 1; });
@@ -1689,7 +1756,7 @@ function mkCell(gid, wk) {
 }
 function viewOm() {
   var seg = S.admin ? '<div class="seg wide" role="group"><button type="button" data-o="tab" data-v="grid" aria-pressed="' + (S.omTab === 'grid') + '">' + ox('tabGrid') + '</button><button type="button" data-o="tab" data-v="all" aria-pressed="' + (S.omTab === 'all') + '">' + ox('tabAll') + '</button></div>' : '';
-  var weeks = mkWeeks(), groups = mkGroups(), curWk = weeks[weeks.length - 1];
+  var weeks = mkWeeks(), groups = mkGroups(), curWk = mkCurWeek();
   if (S.admin && S.omTab === 'all') {
     var h = '';
     groups.forEach(function (g) {
@@ -1712,7 +1779,8 @@ function viewOm() {
   var extra = '';
   if (S.admin) {
     var shown = {}; groups.forEach(function (g) { g.ids.forEach(function (k) { shown[k] = 1; }); });
-    var opts = Object.keys(D.students).filter(function (k) { return !shown[k]; }).sort(function (a, b) { return pname(a).localeCompare(pname(b), 'ru'); });
+    var sides = mySides();
+    var opts = Object.keys(D.students).filter(function (k) { return !shown[k] && sides.indexOf(D.students[k].gender) >= 0; }).sort(function (a, b) { return pname(a).localeCompare(pname(b), 'ru'); });
     if (opts.length) extra = '<div class="btns" style="margin-top:10px"><select class="t" id="onew"><option value="">' + ox('pick') + '</option>' + opts.map(function (k) { return '<option value="' + k + '">' + esc(pname(k)) + '</option>'; }).join('') + '</select><button type="button" class="ghost" data-o="addother">' + ox('add') + '</button></div>';
   }
   return seg + '<section class="card"><p class="note">' + ox('hint') + '</p><div class="mk-leg"><span>' + ox('legend1') + '</span><span>' + ox('legend0') + '</span><span>' + ox('legendn') + '</span></div>' + t1 + extra + '</section>';
@@ -1734,6 +1802,246 @@ document.addEventListener('click', async function (ev) {
     if (r.error) { toast(t('saveErr')); console.error(r.error); return; }
     if (nx === '') delete D.mk[key]; else D.mk[key] = nx;
     render(); var sc2 = document.getElementById('mkwrap'); if (sc2) sc2.scrollLeft = left;
+  }
+});
+
+/* ===================== файлы в Методике (КСП, презентации) ===================== */
+var FX = {
+  ru: { ksp: 'КСП', pres: 'Презентация', up: 'Загрузить', files: 'Файлы', big: 'Файл больше 20 МБ', bad: 'Нужен файл PDF, Word, PowerPoint или картинка', err: 'Не удалось загрузить', open: 'Открыть', ask: 'Удалить?', yes: 'Да', no: 'Нет', none: 'Файлов пока нет' },
+  kk: { ksp: 'ҚМЖ', pres: 'Презентация', up: 'Жүктеу', files: 'Файлдар', big: 'Файл 20 МБ-тан үлкен', bad: 'PDF, Word, PowerPoint немесе сурет керек', err: 'Жүктеу сәтсіз', open: 'Ашу', ask: 'Жою керек пе?', yes: 'Иә', no: 'Жоқ', none: 'Файл әзірге жоқ' }
+};
+function fx(k) { return FX[S.lang][k]; }
+D.idpF = []; S.flDel = null;
+async function loadIdpFiles() { try { D.idpF = await fetchAll('idp_files', function (q) { return q.order('id'); }); } catch (e) { console.error(e); D.idpF = []; } }
+function idpFilesHtml(r, ctx) {
+  var fs = D.idpF.filter(function (f) { return f.student_id === ctx.stu.id && f.row_id === r.id; }), self = ctx.stu.id === S.uid && !ctx.staffView;
+  var h = '<div class="fl-box"><span class="fl-t">' + fx('files') + '</span>';
+  h += fs.length ? fs.map(function (f) {
+    var ask = S.flDel === f.id;
+    return '<span class="fl"><button type="button" class="ghost" data-fl="open" data-id="' + f.id + '">' + esc(fx(f.kind)) + ': ' + esc(f.name) + ' ↗</button>' +
+      (self ? (ask ? '<button type="button" class="ghost danger" data-fl="del" data-id="' + f.id + '">' + fx('yes') + '</button><button type="button" class="ghost" data-fl="no">' + fx('no') + '</button>' : '<button type="button" class="ghost" data-fl="ask" data-id="' + f.id + '">✕</button>') : '') + '</span>';
+  }).join('') : '<span class="note">' + fx('none') + '</span>';
+  if (self) h += '<span class="fl">' + ['ksp', 'pres'].map(function (k) { return '<label class="ghost fl-up">⬆ ' + fx(k) + '<input type="file" hidden data-fl="up" data-kind="' + k + '" data-row="' + r.id + '" accept=".pdf,.doc,.docx,.ppt,.pptx,.odp,.odt,.png,.jpg,.jpeg"></label>'; }).join('') + '</span>';
+  return h + '</div>';
+}
+document.addEventListener('change', async function (ev) {
+  var x = ev.target; if (!x.dataset || x.dataset.fl !== 'up') return;
+  var f = x.files && x.files[0]; if (!f) return; var kind = x.dataset.kind, row = Number(x.dataset.row); x.value = '';
+  if (f.size > 20 * 1024 * 1024) { toast(fx('big')); return; }
+  var ext = (f.name.split('.').pop() || '').toLowerCase();
+  if (['pdf', 'doc', 'docx', 'ppt', 'pptx', 'odp', 'odt', 'png', 'jpg', 'jpeg'].indexOf(ext) < 0) { toast(fx('bad')); return; }
+  var path = S.uid + '/' + row + '/' + Date.now() + '.' + ext;
+  var up = await sb.storage.from('idp-files').upload(path, f, { contentType: f.type || 'application/octet-stream' });
+  if (up.error) { toast(fx('err')); console.error(up.error); return; }
+  var ins = await sb.from('idp_files').insert({ student_id: S.uid, row_id: row, kind: kind, path: path, name: f.name.slice(0, 120), size: f.size });
+  if (ins.error) { toast(fx('err')); console.error(ins.error); await sb.storage.from('idp-files').remove([path]); return; }
+  await loadIdpFiles(); toast(t('saved')); render();
+});
+document.addEventListener('click', async function (ev) {
+  var b = ev.target.closest('[data-fl]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'LABEL') return;
+  var a = b.dataset.fl, id = b.dataset.id ? Number(b.dataset.id) : null, f = D.idpF.filter(function (x) { return x.id === id; })[0];
+  if (a === 'ask') { S.flDel = id; render(); return; }
+  if (a === 'no') { S.flDel = null; render(); return; }
+  if (a === 'open' && f) { var u = await sb.storage.from('idp-files').createSignedUrl(f.path, 300); if (u.error || !u.data) { toast(fx('err')); return; } window.open(u.data.signedUrl, '_blank'); return; }
+  if (a === 'del' && f) { await sb.storage.from('idp-files').remove([f.path]); await sb.from('idp_files').delete().eq('id', id); S.flDel = null; await loadIdpFiles(); render(); }
+});
+
+/* ===================== прогресс студента, график, «н», Сенім жәшігі ===================== */
+var HX = {
+  ru: { prog: 'Мой прогресс', progStaff: 'Прогресс студента', chart: 'График', table: 'Таблица', abs: 'н в этом месяце', absTotal: 'н', noData: 'Оценок пока нет', loading: 'Загружаю…',
+    box: 'Сенім жәшігі', boxHint: 'Анонимно: идея, просьба или жалоба. Автор не сохраняется, читают только админы.', send: 'Отправить', sent: 'Отправлено. Спасибо!', ph: 'Напишите сообщение…',
+    boxAdmin: 'Сенім жәшігі', boxEmpty: 'Сообщений пока нет', del: 'Удалить', book: 'Книга', edu: 'Предмет', english: 'Английский', bookS: 'Книга', eduS: 'Предмет', englishS: 'Англ.' },
+  kk: { prog: 'Менің прогресім', progStaff: 'Студент прогресі', chart: 'График', table: 'Кесте', abs: 'осы айдағы н', absTotal: 'н', noData: 'Баға әзірге жоқ', loading: 'Жүктелуде…',
+    box: 'Сенім жәшігі', boxHint: 'Анонимді: идея, өтініш немесе шағым. Автор сақталмайды, тек админдер оқиды.', send: 'Жіберу', sent: 'Жіберілді. Рахмет!', ph: 'Хабарлама жазыңыз…',
+    boxAdmin: 'Сенім жәшігі', boxEmpty: 'Хабарлама әзірге жоқ', del: 'Жою', book: 'Кітап', edu: 'Пән', english: 'Ағылшын', bookS: 'Кітап', eduS: 'Пән', englishS: 'Ағыл.' }
+};
+function hx(k) { return HX[S.lang][k]; }
+S.histChart = false; S.histBusy = false; S.histErr = false; D.box = null;
+function calcFor(sid, subj, pid) { var old = S.period; S.period = pid; try { return calc(sid, subj); } finally { S.period = old; } }
+function absCount(sid, pid) { var m = D.scores[pid] || {}, n = 0; Object.keys(m).forEach(function (k) { if (k.indexOf(sid + '|') === 0 && m[k] === 'н') n++; }); return n; }
+function curMonthPeriod() {
+  var d = new Date(), code = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+  return D.periods.filter(function (p) { return p.code === code; })[0] || D.periods[D.periods.length - 1];
+}
+function pshort(p) { return String(S.lang === 'kk' ? p.name_kk : p.name_ru).split(' ')[0].slice(0, 3); }
+function histChartSvg(rows, subs) {
+  var Wd = 320, Ht = 170, L = 28, R = 10, T = 10, B = 26, n = rows.length, cols = { book: 'var(--book)', edu: 'var(--edu)', english: 'var(--eng)' };
+  var xs = function (i) { return n === 1 ? (L + (Wd - L - R) / 2) : L + i * (Wd - L - R) / (n - 1); }, ys = function (v) { return T + (100 - Math.max(0, Math.min(100, v))) * (Ht - T - B) / 100; };
+  var s = '<svg viewBox="0 0 ' + Wd + ' ' + Ht + '" width="100%" role="img" aria-label="' + esc(hx('chart')) + '" style="display:block;max-width:100%">';
+  [0, 25, 50, 75, 100].forEach(function (g) { s += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + ys(g) + '" y2="' + ys(g) + '" stroke="var(--line)" stroke-width="1"/><text x="' + (L - 4) + '" y="' + (ys(g) + 3) + '" text-anchor="end" font-size="9" fill="var(--muted)">' + g + '</text>'; });
+  rows.forEach(function (r, i) { s += '<text x="' + xs(i) + '" y="' + (Ht - 8) + '" text-anchor="middle" font-size="10" fill="var(--muted)">' + esc(r.short) + '</text>'; });
+  subs.forEach(function (k) {
+    var d = '', pts = '';
+    rows.forEach(function (r, i) { var v = r.v[k]; if (v == null) return; d += (d && rows[i - 1] && rows[i - 1].v[k] != null ? 'L' : 'M') + xs(i).toFixed(1) + ' ' + ys(v).toFixed(1) + ' '; pts += '<circle cx="' + xs(i).toFixed(1) + '" cy="' + ys(v).toFixed(1) + '" r="3.2" fill="' + cols[k] + '"/>'; });
+    if (d) s += '<path d="' + d + '" fill="none" stroke="' + cols[k] + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' + pts;
+  });
+  s += '</svg><div class="hs-leg">' + subs.map(function (k) { return '<span><i style="background:' + cols[k] + '"></i>' + esc(hx(k)) + '</span>'; }).join('') + '</div>';
+  return s;
+}
+function hsCols(subs) { return 'grid-template-columns:minmax(0,1.5fr) repeat(' + (subs.length + 1) + ',minmax(0,1fr))'; }
+function viewProgress(stu, staffView) {
+  var miss = D.periods.filter(function (p) { return !D.scores[p.id]; });
+  if (miss.length && !S.histBusy && !S.histErr) {
+    S.histBusy = true;
+    Promise.all(miss.map(function (p) { return loadScores(p.id); })).then(function () { S.histBusy = false; render(); }, function (e) { console.error(e); S.histBusy = false; S.histErr = true; render(); });
+  }
+  var subs = stu.takes_book_edu ? ['book', 'edu', 'english'] : ['english'];
+  var rows = D.periods.filter(function (p) { return D.scores[p.id]; }).map(function (p) {
+    var v = {}, any = false; subs.forEach(function (k) { var c = calcFor(stu.id, k, p.id); v[k] = c.total == null ? null : c.total; if (c.total != null) any = true; });
+    var a = absCount(stu.id, p.id); return { p: p, v: v, any: any || a > 0, a: a, short: pshort(p) };
+  }).filter(function (r) { return r.any; });
+  var cur = curMonthPeriod(), na = cur && D.scores[cur.id] ? absCount(stu.id, cur.id) : 0;
+  var h = '<section class="card"><div class="cal-h"><p class="kicker">' + (staffView ? hx('progStaff') : hx('prog')) + '</p>' + (rows.length > 1 ? '<button type="button" class="ghost" data-h="chart">' + (S.histChart ? hx('table') : hx('chart')) + '</button>' : '') + '</div>';
+  h += '<div class="hs-abs' + (na ? ' bad' : '') + '"><b>' + na + '</b><span>' + hx('abs') + '</span></div>';
+  if (S.histBusy) h += '<p class="note">' + hx('loading') + '</p>';
+  else if (!rows.length) h += '<p class="note">' + hx('noData') + '</p>';
+  else if (S.histChart && rows.length > 1) h += histChartSvg(rows, subs);
+  else h += '<div class="hs-t"><div class="hs-r hd" style="' + hsCols(subs) + '"><span></span>' + subs.map(function (k) { return '<span>' + esc(hx(k + 'S')) + '</span>'; }).join('') + '<span>' + hx('absTotal') + '</span></div>' +
+    rows.slice().reverse().map(function (r) { return '<div class="hs-r" style="' + hsCols(subs) + '"><span>' + esc(S.lang === 'kk' ? r.p.name_kk : r.p.name_ru) + '</span>' + subs.map(function (k) { return '<span>' + (r.v[k] == null ? '—' : fmt(r.v[k])) + '</span>'; }).join('') + '<span class="' + (r.a ? 'bad' : '') + '">' + (r.a || '') + '</span></div>'; }).join('') + '</div>';
+  return h + '</section>';
+}
+function viewBoxCard() {
+  return '<section class="card"><p class="kicker">' + hx('box') + '</p><p class="note">' + hx('boxHint') + '</p><textarea class="t" rows="3" id="boxtext" maxlength="4000" placeholder="' + esc(hx('ph')) + '"></textarea>' +
+    '<div><button type="button" class="solid pink" data-h="box">' + hx('send') + '</button></div></section>';
+}
+async function loadBox() { try { D.box = await fetchAll('trust_box', function (q) { return q.order('id', { ascending: false }); }); } catch (e) { console.error(e); D.box = []; } }
+function viewBoxAdmin() {
+  if (D.box === null) { loadBox().then(render); return '<p class="note">' + hx('loading') + '</p>'; }
+  if (!D.box.length) return '<p class="note">' + hx('boxEmpty') + '</p>';
+  return D.box.map(function (m) { return '<section class="card"><p class="kicker">' + esc(fdate(m.created_on)) + '</p><p class="mt-notes">' + esc(m.text) + '</p><div><button type="button" class="ghost" data-h="boxdel" data-id="' + m.id + '">' + hx('del') + '</button></div></section>'; }).join('');
+}
+document.addEventListener('click', async function (ev) {
+  var b = ev.target.closest('[data-h]'); if (!b) return; var a = b.dataset.h;
+  if (a === 'chart') { S.histChart = !S.histChart; render(); return; }
+  if (a === 'box') { var tx = el('boxtext'), v = tx ? tx.value.trim() : ''; if (!v) return; var r = await sb.rpc('trust_send', { p_text: v }); if (r.error) { toast(t('saveErr')); return; } tx.value = ''; toast(hx('sent')); return; }
+  if (a === 'boxdel') { await sb.from('trust_box').delete().eq('id', Number(b.dataset.id)); await loadBox(); render(); }
+});
+
+/* ===================== планы на семестр ===================== */
+var PX = {
+  ru: { plans: 'Планы', sem: 'Семестр', newSem: 'Новый семестр', newSemPh: 'напр. 2027-2028 · 1 семестр', add: '+ Задача', title: 'Задача', details: 'Подробности', owner: 'Ответственный', everyone: '— общая цель —', due: 'Срок',
+    todo: 'Не начато', doing: 'В процессе', done: 'Готово', all: 'Все', mine: 'Мои', late: 'просрочено', empty: 'Пока пусто. Планы пишутся с нуля.', del: 'Удалить', ask: 'Удалить?', yes: 'Да', no: 'Нет', edit: 'Изменить', mk: 'Создать' },
+  kk: { plans: 'Жоспарлар', sem: 'Семестр', newSem: 'Жаңа семестр', newSemPh: 'мыс. 2027-2028 · 1 семестр', add: '+ Тапсырма', title: 'Тапсырма', details: 'Толығырақ', owner: 'Жауапты', everyone: '— жалпы мақсат —', due: 'Мерзімі',
+    todo: 'Басталмаған', doing: 'Орындалуда', done: 'Дайын', all: 'Барлығы', mine: 'Меніңше', late: 'мерзімі өтті', empty: 'Әзірге бос. Жоспарлар нөлден жазылады.', del: 'Жою', ask: 'Жою керек пе?', yes: 'Иә', no: 'Жоқ', edit: 'Өзгерту', mk: 'Құру' }
+};
+function px(k) { return PX[S.lang][k]; }
+I18N.ru.plans = PX.ru.plans; I18N.kk.plans = PX.kk.plans;
+ICONS.plans = '<path d="M5 4h14v16H5z"/><path d="M8.5 9l1.5 1.5L13 7.5M8.5 15l1.5 1.5 3-3M15 9.5h2M15 15.5h2"/>';
+var PLAN_SEM = '2026-2027 · 2 семестр';
+D.plans = []; S.plSem = null; S.plFilter = 'all'; S.plEdit = null; S.plDel = null;
+async function loadPlans() { try { D.plans = await fetchAll('plans', function (q) { return q.order('due_date', { ascending: true, nullsFirst: false }).order('id'); }); } catch (e) { console.error(e); D.plans = []; } }
+function planOwners() {
+  var ids = {}; D.mgroups.forEach(function (g) { if (g.mentor_id) ids[g.mentor_id] = 1; }); D.egroups.forEach(function (g) { if (g.teacher_id) ids[g.teacher_id] = 1; });
+  Object.keys(D.profiles).forEach(function (k) { if (D.profiles[k].is_admin) ids[k] = 1; });
+  return Object.keys(ids).sort(function (a, b) { return pname(a).localeCompare(pname(b), 'ru'); });
+}
+function viewPlans() {
+  var sems = [PLAN_SEM]; D.plans.forEach(function (p) { if (sems.indexOf(p.semester) < 0) sems.push(p.semester); });
+  if (S.plSemsExtra && sems.indexOf(S.plSemsExtra) < 0) sems.push(S.plSemsExtra);
+  if (!S.plSem || sems.indexOf(S.plSem) < 0) S.plSem = PLAN_SEM;
+  var h = '<label class="f">' + px('sem') + '<select class="t" data-p="sem">' + sems.map(function (s) { return '<option' + (s === S.plSem ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></label>';
+  if (S.admin) h += '<div class="btns"><input class="t" id="plnewsem" placeholder="' + esc(px('newSemPh')) + '" style="flex:1;min-width:160px"><button type="button" class="ghost" data-p="newsem">' + px('mk') + '</button></div>';
+  h += '<div class="seg wide" role="group">' + [['all', 'all'], ['mine', 'mine']].map(function (x) { return '<button type="button" data-p="filter" data-v="' + x[0] + '" aria-pressed="' + (S.plFilter === x[0]) + '">' + px(x[1]) + '</button>'; }).join('') + '</div>';
+  var td = todayIso(), list = D.plans.filter(function (p) { return p.semester === S.plSem && (S.plFilter === 'all' || p.owner_id === S.uid); });
+  if (S.admin && !(S.plEdit)) h += '<div><button type="button" class="solid pink" data-p="add">' + px('add') + '</button></div>';
+  if (S.plEdit && S.plEdit.id === null) h += planForm(S.plEdit);
+  h += list.length ? list.map(function (p) {
+    if (S.plEdit && S.plEdit.id === p.id) return planForm(S.plEdit);
+    var late = p.status !== 'done' && p.due_date && String(p.due_date).slice(0, 10) < td, mine = p.owner_id === S.uid, ask = S.plDel === p.id;
+    return '<section class="card"><div class="mt-h"><b>' + esc(p.title) + '</b><span class="tag ' + (p.status === 'done' ? 'be' : 'eng') + '">' + px(p.status) + '</span></div>' + (p.details ? '<div class="mt-notes">' + esc(p.details) + '</div>' : '') +
+      '<p class="note' + (late ? ' bad' : '') + '" style="' + (late ? 'color:var(--bad);font-weight:700' : '') + '">' + esc(p.owner_id ? pname(p.owner_id) : px('everyone')) + (p.due_date ? ' · ' + esc(fdate(p.due_date)) : '') + (late ? ' · ' + px('late') : '') + '</p>' +
+      '<div class="btns">' + ((S.admin || mine) ? '<button type="button" class="ghost" data-p="cycle" data-id="' + p.id + '">' + px('todo') + ' → ' + px('doing') + ' → ' + px('done') + '</button>' : '') +
+      (S.admin ? (ask ? '<button type="button" class="ghost danger" data-p="del" data-id="' + p.id + '">' + px('yes') + '</button><button type="button" class="ghost" data-p="no">' + px('no') + '</button>' : '<button type="button" class="ghost" data-p="edit" data-id="' + p.id + '">' + px('edit') + '</button><button type="button" class="ghost" data-p="ask" data-id="' + p.id + '">✕</button>') : '') + '</div></section>';
+  }).join('') : '<p class="note">' + px('empty') + '</p>';
+  return h;
+}
+function planForm(ed) {
+  return '<section class="card" id="plform"><label class="f">' + px('title') + '<input class="t" data-pf="title" value="' + esc(ed.vals.title || '') + '"></label>' +
+    '<label class="f">' + px('details') + '<textarea class="t" rows="3" data-pf="details">' + esc(ed.vals.details || '') + '</textarea></label>' +
+    '<label class="f">' + px('owner') + '<select class="t" data-pf="owner_id"><option value="">' + px('everyone') + '</option>' + planOwners().map(function (k) { return '<option value="' + k + '"' + (ed.vals.owner_id === k ? ' selected' : '') + '>' + esc(pname(k)) + '</option>'; }).join('') + '</select></label>' +
+    '<label class="f">' + px('due') + '<input class="t" type="date" data-pf="due_date" value="' + esc(ed.vals.due_date ? String(ed.vals.due_date).slice(0, 10) : '') + '"></label>' +
+    '<div class="btns"><button type="button" class="solid pink" data-p="save">' + t('save') + '</button><button type="button" class="ghost" data-p="cancel">' + t('cancel') + '</button></div></section>';
+}
+var PNEXT = { todo: 'doing', doing: 'done', done: 'todo' };
+document.addEventListener('change', function (ev) { var x = ev.target; if (x.dataset && x.dataset.p === 'sem') { S.plSem = x.value; S.plEdit = null; render(); } });
+document.addEventListener('click', async function (ev) {
+  var b = ev.target.closest('[data-p]'); if (!b || b.tagName === 'SELECT') return; var a = b.dataset.p, id = b.dataset.id ? Number(b.dataset.id) : null;
+  var done = async function (r) { if (r && r.error) { toast(t('saveErr')); console.error(r.error); } else { S.plEdit = null; S.plDel = null; await loadPlans(); toast(t('saved')); } render(); };
+  if (a === 'filter') { S.plFilter = b.dataset.v; render(); return; }
+  if (a === 'newsem') { var v = el('plnewsem').value.trim(); if (!v) return; S.plSem = v; S.plSemsExtra = v; S.plEdit = { id: null, vals: {} }; render(); return; }
+  if (a === 'add') { S.plEdit = { id: null, vals: {} }; render(); return; }
+  if (a === 'cancel') { S.plEdit = null; render(); return; }
+  if (a === 'edit') { var p = D.plans.filter(function (x) { return x.id === id; })[0]; S.plEdit = { id: id, vals: Object.assign({}, p) }; render(); return; }
+  if (a === 'ask') { S.plDel = id; render(); return; }
+  if (a === 'no') { S.plDel = null; render(); return; }
+  if (a === 'del') { await done(await sb.from('plans').delete().eq('id', id)); return; }
+  if (a === 'cycle') { var q = D.plans.filter(function (x) { return x.id === id; })[0]; await done(await sb.from('plans').update({ status: PNEXT[q.status] }).eq('id', id)); return; }
+  if (a === 'save') {
+    var f = {}; document.querySelectorAll('#plform [data-pf]').forEach(function (n) { f[n.dataset.pf] = n.value; });
+    if (!String(f.title || '').trim()) { toast(px('title')); return; }
+    var row = { title: f.title.trim(), details: f.details || '', owner_id: f.owner_id || null, due_date: f.due_date || null };
+    await done(S.plEdit.id ? await sb.from('plans').update(row).eq('id', S.plEdit.id) : await sb.from('plans').insert(Object.assign({ semester: S.plSem }, row)));
+  }
+});
+
+/* ===================== добавление студентов и месяцев с сайта (админ) ===================== */
+var AX = {
+  ru: { addStu: '+ Студент', fio: 'ФИО (Фамилия Имя)', login: 'Логин (латиницей)', gender: 'Пол', m: 'Ұл (парень)', f: 'Қыз (девушка)', course: 'Курс', mg: 'Группа ментора', eg: 'Группа английского', none: '— нет —',
+    create: 'Создать', created: 'Готово. Логин и пароль:', pwd: 'пароль', exists: 'Такой логин уже есть', bad: 'Проверьте логин: латиница, цифры, точка, от 3 символов', fillAll: 'Заполните ФИО, логин и группу',
+    addMon: '+ Месяц', monthPick: 'Месяц', monMade: 'Месяц создан', monExists: 'Такой месяц уже есть' },
+  kk: { addStu: '+ Студент', fio: 'ТАӘ (Тегі Аты)', login: 'Логин (латынша)', gender: 'Жынысы', m: 'Ұл', f: 'Қыз', course: 'Курс', mg: 'Ментор тобы', eg: 'Ағылшын тобы', none: '— жоқ —',
+    create: 'Құру', created: 'Дайын. Логин және құпиясөз:', pwd: 'құпиясөз', exists: 'Мұндай логин бар', bad: 'Логинді тексеріңіз: латын, сан, нүкте, кемі 3 таңба', fillAll: 'ТАӘ, логин және топты толтырыңыз',
+    addMon: '+ Ай', monthPick: 'Ай', monMade: 'Ай құрылды', monExists: 'Мұндай ай бар' }
+};
+function ax(k) { return AX[S.lang][k]; }
+var TR = { 'а': 'a', 'ә': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'ғ': 'g', 'д': 'd', 'е': 'e', 'ё': 'e', 'ж': 'zh', 'з': 'z', 'и': 'i', 'й': 'i', 'і': 'i', 'к': 'k', 'қ': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'ң': 'n', 'о': 'o', 'ө': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ұ': 'u', 'ү': 'u', 'ф': 'f', 'х': 'h', 'һ': 'h', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'sh', 'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya' };
+function translit(s) { return String(s).toLowerCase().split('').map(function (c) { return TR[c] != null ? TR[c] : c; }).join(''); }
+function guessLogin(fio) { var p = String(fio).trim().split(/\s+/); if (!p[0]) return ''; var g = p.length > 1 ? translit(p[1]) + '.' + translit(p[0]) : translit(p[0]); return g.replace(/[^a-z0-9._-]/g, ''); }
+S.addStu = null; S.addDone = null;
+function viewAddStudent() {
+  if (S.addDone) return '<section class="card"><p class="kicker">' + ax('created') + '</p><div class="kv"><span>' + t('login') + '</span><span><b>' + esc(S.addDone) + '</b></span></div><div class="kv"><span>' + ax('pwd') + '</span><span><b>123456</b></span></div><div><button type="button" class="ghost" data-x="closedone">OK</button></div></section>';
+  if (!S.addStu) return '<div><button type="button" class="solid pink" data-x="addstu">' + ax('addStu') + '</button></div>';
+  var e = S.addStu;
+  return '<section class="card" id="xform"><label class="f">' + ax('fio') + '<input class="t" data-xf="fio" value="' + esc(e.fio || '') + '"></label>' +
+    '<label class="f">' + ax('login') + '<input class="t" data-xf="login" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(e.login || '') + '"></label>' +
+    '<div class="grid2"><label class="f">' + ax('gender') + '<select class="t" data-xf="gender"><option value="M"' + (e.gender !== 'F' ? ' selected' : '') + '>' + ax('m') + '</option><option value="F"' + (e.gender === 'F' ? ' selected' : '') + '>' + ax('f') + '</option></select></label>' +
+    '<label class="f">' + ax('course') + '<select class="t" data-xf="course">' + [1, 2, 3, 4].map(function (c) { return '<option' + (String(e.course || 1) === String(c) ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></label></div>' +
+    '<label class="f">' + ax('mg') + '<select class="t" data-xf="mg"><option value="">' + ax('none') + '</option>' + D.mgroups.map(function (g) { return '<option value="' + g.id + '"' + (String(e.mg) === String(g.id) ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select></label>' +
+    '<label class="f">' + ax('eg') + '<select class="t" data-xf="eg"><option value="">' + ax('none') + '</option>' + D.egroups.map(function (g) { return '<option value="' + g.id + '"' + (String(e.eg) === String(g.id) ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select></label>' +
+    '<div class="btns"><button type="button" class="solid pink" data-x="savestu">' + ax('create') + '</button><button type="button" class="ghost" data-x="cancelstu">' + t('cancel') + '</button></div></section>';
+}
+function viewAddMonth() {
+  var last = D.periods.length ? D.periods[D.periods.length - 1].code : null, y, m;
+  if (last) { y = Number(last.slice(0, 4)); m = Number(last.slice(5, 7)); m++; if (m > 12) { m = 1; y++; } } else { var n = new Date(); y = n.getFullYear(); m = n.getMonth() + 1; }
+  var def = y + '-' + ('0' + m).slice(-2);
+  return '<div class="btns"><input class="t" type="month" id="xmon" value="' + def + '" style="flex:1;min-width:160px"><button type="button" class="solid pink" data-x="addmon">' + ax('addMon') + '</button></div>';
+}
+document.addEventListener('input', function (ev) {
+  var n = ev.target; if (!n.dataset || !n.dataset.xf || !S.addStu) return;
+  S.addStu[n.dataset.xf] = n.value;
+  if (n.dataset.xf === 'fio' && !S.addStu._loginTouched) { S.addStu.login = guessLogin(n.value); var l = document.querySelector('#xform [data-xf="login"]'); if (l) l.value = S.addStu.login; }
+  if (n.dataset.xf === 'login') S.addStu._loginTouched = true;
+});
+document.addEventListener('click', async function (ev) {
+  var b = ev.target.closest('[data-x]'); if (!b) return; var a = b.dataset.x;
+  if (a === 'addstu') { S.addStu = { gender: 'M', course: 1 }; render(); return; }
+  if (a === 'cancelstu') { S.addStu = null; render(); return; }
+  if (a === 'closedone') { S.addDone = null; render(); return; }
+  if (a === 'savestu') {
+    var e = S.addStu, fio = String(e.fio || '').trim(), login = String(e.login || '').trim().toLowerCase();
+    if (!fio || !login || !e.mg) { toast(ax('fillAll')); return; }
+    if (!/^[a-z0-9._-]{3,40}$/.test(login)) { toast(ax('bad')); return; }
+    var r = await sb.rpc('admin_add_student', { p_username: login, p_full_name: fio, p_gender: e.gender === 'F' ? 'F' : 'M', p_course: Number(e.course || 1), p_mentor_group_id: Number(e.mg), p_english_group_id: e.eg ? Number(e.eg) : null, p_takes_book_edu: true });
+    if (r.error) { toast(/exists/.test(r.error.message) ? ax('exists') : t('saveErr')); console.error(r.error); return; }
+    S.addStu = null; S.addDone = login; try { await loadAll(); } catch (er) { console.error(er); } render(); return;
+  }
+  if (a === 'addmon') {
+    var v = el('xmon').value; if (!/^\d{4}-\d{2}$/.test(v)) return;
+    if (D.periods.some(function (p) { return p.code === v; })) { toast(ax('monExists')); return; }
+    var mi = Number(v.slice(5, 7)) - 1, yy = v.slice(0, 4);
+    var ins = await sb.from('periods').insert({ code: v, name_ru: CX.ru.months[mi] + ' ' + yy, name_kk: CX.kk.months[mi] + ' ' + yy });
+    if (ins.error) { toast(t('saveErr')); console.error(ins.error); return; }
+    D.periods = await fetchAll('periods', function (q) { return q.order('code'); }); toast(ax('monMade')); render();
   }
 });
 
@@ -1816,6 +2124,7 @@ function idpRowHtml(r, ctx) {
     if (ctx.grade) h += '<div class="ir-g"><input class="t" inputmode="decimal" placeholder="' + ix('test') + '" data-i="score" data-row="' + r.id + '" data-sid="' + ctx.stu.id + '" value="' + esc(p && p.score != null ? String(p.score).replace('.', ',') : '') + '"><textarea class="t" placeholder="' + ix('cmt') + '" data-i="cmt" data-row="' + r.id + '" data-sid="' + ctx.stu.id + '">' + esc(p && p.comment ? p.comment : '') + '</textarea></div>';
     else if (p && (p.score != null || p.comment)) h += '<div class="ir-g"><span class="ir-score">' + (p.score != null ? ix('test') + ': ' + esc(String(p.score).replace('.', ',')) : '') + '</span><span class="ir-cmt">' + esc(p.comment || '') + '</span></div>';
   }
+  if (ctx.stu && ctx.dir === 'methodics') h += idpFilesHtml(r, ctx);
   if (ctx.content) {
     var ask = S.idpDel === 'r:' + r.id;
     h += '<div class="ir-act"><button type="button" class="ghost" data-i="editrow" data-id="' + r.id + '">' + ix('edit') + '</button>' + (ask ? '<button type="button" class="ghost danger" data-i="delrowyes" data-id="' + r.id + '">' + ix('yes') + '</button><button type="button" class="ghost" data-i="delno">' + ix('no') + '</button>' : '<button type="button" class="ghost" data-i="delrow" data-id="' + r.id + '">' + ix('del') + '</button>') + '</div>';
@@ -1859,7 +2168,7 @@ function viewIdp(stu, staffView) {
   if (IDPDIRS.indexOf(dir) < 0) dir = S.idpDir = 'subject';
   var grade = staffView && canGradeIdp(stu), tick = self || (staffView && S.admin);
   var own = dir === 'sport' || dir === 'hobby', content = own && (self || (staffView && S.admin));
-  var ctx = { stu: stu, grade: grade, tick: tick, content: content, dir: dir };
+  var ctx = { stu: stu, grade: grade, tick: tick, content: content, dir: dir, staffView: staffView };
   var h = '<div class="seg scroll" role="group">' + IDPDIRS.map(function (d) { return '<button type="button" data-i="dir" data-v="' + d + '" aria-pressed="' + (dir === d) + '">' + ix(d) + '</button>'; }).join('') + '</div>';
   if (dir === 'subject') h += '<p class="idp-info">' + (stu.idp_subject ? ix('subjLine') + ': <b>' + esc(subjName(stu.idp_subject)) + '</b>' : ix('noSubject')) + '</p>';
   if (dir === 'english') h += '<p class="idp-info">' + (stu.idp_level ? ix('levLine') + ': <b>' + esc(levName(stu.idp_level)) + '</b>' : ix('noLevel')) + '</p>';
