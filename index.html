@@ -654,6 +654,7 @@ function studentBody(stu, tab, staffView) {
     case 'spec': return viewSpec(stu);
     case 'steps': return viewSteps(stu, ed('sport'));
     case 'idp': return viewIdp(stu, staffView);
+    case 'note': return staffView ? viewNote(stu) : '';
   }
   return '';
 }
@@ -731,7 +732,7 @@ function viewGrades() {
   if (!opts.length) return '<p class="note">' + t('noRights') + '</p>';
   if (!opts.some(function (o) { return o.v === S.gsel; })) S.gsel = opts[0].v;
   var list = groupStudents(S.gsel), isM = S.gsel[0] === 'm', P = curPeriod();
-  var out = '<label class="f">' + t('group') + '<select class="t" id="gsel">' + opts.map(function (o) { return '<option value="' + o.v + '"' + (o.v === S.gsel ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join('') + '</select></label>';
+  var out = noteReminder() + '<label class="f">' + t('group') + '<select class="t" id="gsel">' + opts.map(function (o) { return '<option value="' + o.v + '"' + (o.v === S.gsel ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join('') + '</select></label>';
   if (P && P.locked) out += '<p class="note">🔒 ' + (S.admin ? t('monthLocked') : t('locked')) + '</p>';
   var subs = isM ? ['book', 'edu', 'english'] : ['english'];
   if (isM && list.some(function (s) { return s.kind === 'special'; })) subs.push('special');
@@ -785,7 +786,7 @@ function adminPanel(stu) {
 function viewDetail() {
   var stu = D.students[S.sel];
   if (!stu) { S.sel = null; return ''; }
-  var tabs = cabinetTabs(stu);
+  var tabs = cabinetTabs(stu).concat(['note']);
   if (tabs.indexOf(S.dtab) < 0) S.dtab = tabs[0];
   var h = '<button type="button" class="ghost back" data-a="back">' + t('back') + '</button><div><h1>' + esc(pname(stu.id)) + '</h1><div class="chips">' + studentChips(stu) + '</div></div>';
   if (S.admin) h += adminPanel(stu);
@@ -940,7 +941,7 @@ function render() {
     if (S.nav === 'me' && me2) {
       var tb = cabinetTabs(me2); if (tb.indexOf(S.tab) < 0) S.tab = tb[0];
       inner = '<div class="seg scroll" role="group">' + tb.map(function (k) { return '<button type="button" data-tab="' + k + '" aria-pressed="' + (S.tab === k) + '">' + esc(tabLabel(me2, k)) + '</button>'; }).join('') + '</div>';
-      body = studentBody(me2, S.tab, false); showPeriod = ['book', 'edu', 'eng', 'spec', 'steps'].indexOf(S.tab) >= 0;
+      body = noteReminder() + studentBody(me2, S.tab, false); showPeriod = ['book', 'edu', 'eng', 'spec', 'steps'].indexOf(S.tab) >= 0;
     } else if (S.nav === 'grades') { body = viewGrades(); showPeriod = true; }
     else if (S.nav === 'students') { body = viewStudents(); showPeriod = true; }
     else if (S.nav === 'months') body = viewMonths();
@@ -964,7 +965,7 @@ async function go() { try { await loadScores(S.period); } catch (e) { toast(t('l
 async function afterLogin(user) {
   S.uid = user.id; S.loggedIn = true; el('view').innerHTML = '<p class="note">' + t('loading') + '</p>';
   try { await loadAll(); } catch (e) { toast(t('loadErr')); console.error(e); }
-  await loadIdp(); await loadMeet();
+  await loadIdp(); await loadMeet(); await loadNotes();
   await loadCustomCover(); coverKey = null;
   var keys = navKeys(); S.nav = keys[0] || 'me'; S.tab = (D.students[S.uid] ? cabinetTabs(D.students[S.uid])[0] : 'schedule');
   render();
@@ -1471,6 +1472,56 @@ document.addEventListener('click', async function (ev) {
       r = ed.id ? await sb.from('meeting_tasks').update(tr).eq('id', ed.id) : await sb.from('meeting_tasks').insert(Object.assign({ meeting_id: ed.mid }, tr));
     }
     await mDone(r);
+  }
+});
+
+/* ===================== характеристика ментора ===================== */
+var NX = {
+  ru: { note: 'Характеристика', hint: 'Видят только вы и админы. Студент не видит. Ограничения по длине нет.', ph: 'Как прошёл месяц: учёба, дисциплина, настроение, на что обратить внимание…',
+    saved: 'Не написано', has: 'Написано', due: 'Пора написать характеристики за', left: 'Не написаны:', upd: 'Обновлено' },
+  kk: { note: 'Мінездеме', hint: 'Тек сіз бен админдер көреді. Студент көрмейді. Ұзындығына шектеу жоқ.', ph: 'Ай қалай өтті: оқу, тәртіп, көңіл-күй, неге назар аудару керек…',
+    saved: 'Жазылмаған', has: 'Жазылған', due: 'Мына ай үшін мінездемелерді жазу керек:', left: 'Жазылмағандар:', upd: 'Жаңартылды' }
+};
+function nx(k) { return NX[S.lang][k]; }
+I18N.ru.note = NX.ru.note; I18N.kk.note = NX.kk.note;
+D.notes = {};
+async function loadNotes() {
+  try { var a = await fetchAll('mentor_notes', function (q) { return q.order('period_id'); }); D.notes = {}; a.forEach(function (n) { D.notes[n.student_id + '|' + n.period_id] = n; }); }
+  catch (e) { console.error(e); }
+}
+function noteOf(sid, pid) { var n = D.notes[sid + '|' + pid]; return n && String(n.text || '').trim() ? n : null; }
+function viewNote(stu) {
+  var P = curPeriod(), n = P ? D.notes[stu.id + '|' + P.id] : null;
+  if (!P) return '';
+  return '<section class="card"><p class="kicker">' + nx('note') + ' · ' + esc(S.lang === 'kk' ? P.name_kk : P.name_ru) + '</p><p class="note">' + nx('hint') + '</p>' +
+    '<textarea class="t" rows="9" id="note-text" placeholder="' + esc(nx('ph')) + '">' + esc(n ? n.text : '') + '</textarea>' +
+    '<div class="btns" style="margin-top:8px"><button type="button" class="solid pink" data-n="save" data-sid="' + stu.id + '" data-pid="' + P.id + '">' + t('save') + '</button></div>' +
+    (n && n.updated_at ? '<p class="note">' + nx('upd') + ': ' + esc(fdate(n.updated_at)) + '</p>' : '') + '</section>';
+}
+/* период, за который пора писать характеристики: последние 7 дней месяца и первые 7 дней следующего, пока не написано */
+function noteDuePeriod() {
+  var d = new Date(), y = d.getFullYear(), m = d.getMonth(), day = d.getDate(), last = new Date(y, m + 1, 0).getDate(), code;
+  if (day >= last - 6) code = y + '-' + ('0' + (m + 1)).slice(-2);
+  else if (day <= 7) { var pm = new Date(y, m - 1, 1); code = pm.getFullYear() + '-' + ('0' + (pm.getMonth() + 1)).slice(-2); }
+  else return null;
+  return D.periods.filter(function (p) { return p.code === code; })[0] || null;
+}
+function noteReminder() {
+  if (!S.mg.length) return '';
+  var P = noteDuePeriod(); if (!P) return '';
+  var ids = S.mg.map(function (g) { return g.id; });
+  var miss = Object.keys(D.students).map(function (k) { return D.students[k]; }).filter(function (s) { return ids.indexOf(s.mentor_group_id) >= 0 && !noteOf(s.id, P.id); }).sort(byName);
+  if (!miss.length) return '';
+  return '<section class="card" style="border-color:var(--bad)"><p class="kicker" style="color:var(--bad)">' + nx('due') + ' ' + esc(S.lang === 'kk' ? P.name_kk : P.name_ru) + '</p><p class="note">' + nx('left') + '</p><div class="btns">' +
+    miss.map(function (s) { return '<button type="button" class="ghost" data-n="open" data-sid="' + s.id + '" data-pid="' + P.id + '">' + esc(pname(s.id)) + '</button>'; }).join('') + '</div></section>';
+}
+document.addEventListener('click', async function (ev) {
+  var b = ev.target.closest('[data-n]'); if (!b) return;
+  if (b.dataset.n === 'open') { S.sel = b.dataset.sid; S.dtab = 'note'; S.period = Number(b.dataset.pid); try { await loadScores(S.period); } catch (e) {} render(); return; }
+  if (b.dataset.n === 'save') {
+    var r = await sb.from('mentor_notes').upsert({ student_id: b.dataset.sid, period_id: Number(b.dataset.pid), text: el('note-text').value }, { onConflict: 'student_id,period_id' });
+    if (r.error) { toast(t('saveErr')); console.error(r.error); return; }
+    await loadNotes(); toast(t('saved')); render();
   }
 });
 
