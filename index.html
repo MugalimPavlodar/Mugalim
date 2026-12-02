@@ -290,6 +290,22 @@ html.w-on .app { display: none; }
 .mt-mem { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px dashed var(--line); }
 .mt-my .mt-t:first-of-type { border-top: 0; }
 
+/* календарь */
+.cal-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cal-h b { font-size: 16px; }
+.cal-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-w { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--muted); padding: 2px 0; }
+.cal-d { aspect-ratio: 1 / 0.9; border: 1px solid var(--line); background: transparent; border-radius: 9px; color: var(--ink); font-size: 14px; font-weight: 600; position: relative; padding: 0; }
+.cal-d.out { visibility: hidden; }
+.cal-d.today { border-color: var(--accent); }
+.cal-d[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.cal-d i { position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--accent); }
+.cal-d[aria-pressed="true"] i { background: var(--on-accent); }
+.cal-e { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-top: 1px solid var(--line); }
+.cal-e .tm { min-width: 52px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cal-e .tx { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cal-e .tx small { display: block; color: var(--muted); }
+
 /* ===================== IDP ===================== */
 .idp-tb { display: grid; gap: 10px; }
 .idp-tb > .hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -553,9 +569,9 @@ function editable(stu, subj) {
 }
 function isStaff() { return S.admin || S.mg.length > 0 || S.tg.length > 0; }
 function cabinetTabs(stu) {
-  if (stu.kind === 'special') return ['eng', 'spec', 'steps', 'idp'];
-  if (!stu.takes_book_edu) return ['schedule', 'eng'];
-  return ['schedule', 'book', 'edu', 'eng', 'idp'];
+  if (stu.kind === 'special') return ['eng', 'spec', 'steps', 'idp', 'cal'];
+  if (!stu.takes_book_edu) return ['schedule', 'eng', 'cal'];
+  return ['schedule', 'book', 'edu', 'eng', 'idp', 'cal'];
 }
 function tabLabel(stu, k) { return k === 'spec' ? (stu.special_subject || t('edu')) : t(k); }
 function groupName(list, id) { var g = list.filter(function (x) { return x.id === id; })[0]; return g ? g.name : null; }
@@ -654,6 +670,7 @@ function studentBody(stu, tab, staffView) {
     case 'spec': return viewSpec(stu);
     case 'steps': return viewSteps(stu, ed('sport'));
     case 'idp': return viewIdp(stu, staffView);
+    case 'cal': return viewCal(stu, staffView);
     case 'note': return staffView ? viewNote(stu) : '';
   }
   return '';
@@ -965,7 +982,7 @@ async function go() { try { await loadScores(S.period); } catch (e) { toast(t('l
 async function afterLogin(user) {
   S.uid = user.id; S.loggedIn = true; el('view').innerHTML = '<p class="note">' + t('loading') + '</p>';
   try { await loadAll(); } catch (e) { toast(t('loadErr')); console.error(e); }
-  await loadIdp(); await loadMeet(); await loadNotes();
+  await loadIdp(); await loadMeet(); await loadNotes(); await loadCal();
   await loadCustomCover(); coverKey = null;
   var keys = navKeys(); S.nav = keys[0] || 'me'; S.tab = (D.students[S.uid] ? cabinetTabs(D.students[S.uid])[0] : 'schedule');
   render();
@@ -1522,6 +1539,81 @@ document.addEventListener('click', async function (ev) {
     var r = await sb.from('mentor_notes').upsert({ student_id: b.dataset.sid, period_id: Number(b.dataset.pid), text: el('note-text').value }, { onConflict: 'student_id,period_id' });
     if (r.error) { toast(t('saveErr')); console.error(r.error); return; }
     await loadNotes(); toast(t('saved')); render();
+  }
+});
+
+/* ===================== личный календарь ===================== */
+var CX = {
+  ru: { cal: 'Календарь', who: 'Календарь видят: ты, твой ментор и админы.', whoStaff: 'Календарь студента. Видят студент, его ментор и админы.', add: '+ Событие', title: 'Название', date: 'Дата', from: 'Начало', to: 'Конец', note: 'Заметка',
+    none: 'В этот день событий нет', upcoming: 'Ближайшие', noUp: 'Ближайших событий нет', byStaff: 'добавил(а) ментор/админ', ask: 'Удалить событие?', yes: 'Да', no: 'Нет',
+    months: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'] },
+  kk: { cal: 'Күнтізбе', who: 'Күнтізбені сен, ментор және әкімшілер көреді.', whoStaff: 'Студент күнтізбесі. Студент, ментор және әкімшілер көреді.', add: '+ Оқиға', title: 'Атауы', date: 'Күні', from: 'Басталуы', to: 'Аяқталуы', note: 'Ескертпе',
+    none: 'Бұл күні оқиға жоқ', upcoming: 'Жақындағы', noUp: 'Жақын оқиға жоқ', byStaff: 'ментор/әкімші қосқан', ask: 'Оқиғаны жою керек пе?', yes: 'Иә', no: 'Жоқ',
+    months: ['Қаңтар', 'Ақпан', 'Наурыз', 'Сәуір', 'Мамыр', 'Маусым', 'Шілде', 'Тамыз', 'Қыркүйек', 'Қазан', 'Қараша', 'Желтоқсан'] }
+};
+function cx(k) { return CX[S.lang][k]; }
+I18N.ru.cal = CX.ru.cal; I18N.kk.cal = CX.kk.cal;
+ICONS.cal = '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M12 14h2M8 17h2"/>';
+S.calMonth = null; S.calDay = null; S.calEdit = null; S.calDel = null; D.cal = [];
+async function loadCal() {
+  try { D.cal = await fetchAll('calendar_events', function (q) { return q.order('event_date').order('start_time'); }); } catch (e) { console.error(e); D.cal = []; }
+}
+function iso2(y, m, d) { return y + '-' + ('0' + (m + 1)).slice(-2) + '-' + ('0' + d).slice(-2); }
+function calEvForm(ed, sid) {
+  return '<div id="cform" class="cal-e" style="display:block"><label class="f">' + cx('title') + '<input class="t" data-cf="title" value="' + esc(ed.vals.title || '') + '"></label>' +
+    '<label class="f">' + cx('date') + '<input class="t" type="date" data-cf="event_date" value="' + esc(ed.vals.event_date || S.calDay) + '"></label>' +
+    '<div class="grid2"><label class="f">' + cx('from') + '<input class="t" type="time" data-cf="start_time" value="' + esc(hhmm(ed.vals.start_time)) + '"></label><label class="f">' + cx('to') + '<input class="t" type="time" data-cf="end_time" value="' + esc(hhmm(ed.vals.end_time)) + '"></label></div>' +
+    '<label class="f">' + cx('note') + '<textarea class="t" rows="3" data-cf="note">' + esc(ed.vals.note || '') + '</textarea></label>' +
+    '<div class="btns"><button type="button" class="solid pink" data-c="save" data-sid="' + sid + '">' + t('save') + '</button><button type="button" class="ghost" data-c="cancel">' + t('cancel') + '</button></div></div>';
+}
+function calEvHtml(e) {
+  var own = e.created_by === S.uid || S.admin, ask = S.calDel === e.id;
+  if (S.calEdit && S.calEdit.id === e.id) return calEvForm(S.calEdit, e.student_id);
+  var tm = e.start_time ? hhmm(e.start_time) + (e.end_time ? '–' + hhmm(e.end_time) : '') : '';
+  return '<div class="cal-e"><span class="tm">' + esc(tm || '·') + '</span><div class="tx"><b>' + esc(e.title) + '</b>' + (e.note ? '<small>' + esc(e.note) + '</small>' : '') +
+    (e.created_by && e.created_by !== e.student_id ? '<small>' + cx('byStaff') + '</small>' : '') + '</div>' +
+    (own ? (ask ? '<span class="btns"><button type="button" class="ghost" data-c="del" data-id="' + e.id + '">' + cx('yes') + '</button><button type="button" class="ghost" data-c="delno">' + cx('no') + '</button></span>'
+      : '<span class="btns"><button type="button" class="ghost" data-c="edit" data-id="' + e.id + '">' + mx('edit') + '</button><button type="button" class="ghost" data-c="ask" data-id="' + e.id + '">✕</button></span>') : '') + '</div>';
+}
+function viewCal(stu, staffView) {
+  var now = new Date(), td = iso2(now.getFullYear(), now.getMonth(), now.getDate());
+  if (!S.calMonth) S.calMonth = [now.getFullYear(), now.getMonth()];
+  if (!S.calDay) S.calDay = td;
+  var y = S.calMonth[0], m = S.calMonth[1], first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+  var evs = D.cal.filter(function (e) { return e.student_id === stu.id; }), has = {}; evs.forEach(function (e) { has[String(e.event_date).slice(0, 10)] = true; });
+  var h = '<section class="card"><p class="note">' + (staffView ? cx('whoStaff') : cx('who')) + '</p><div class="cal-h"><button type="button" class="ghost" data-c="prev">‹</button><b>' + cx('months')[m] + ' ' + y + '</b><button type="button" class="ghost" data-c="next">›</button></div><div class="cal-g">';
+  DAYS[S.lang].forEach(function (d) { h += '<div class="cal-w">' + esc(d.slice(0, 2)) + '</div>'; });
+  for (var i = 0; i < lead; i++) h += '<span class="cal-d out"></span>';
+  for (var d = 1; d <= days; d++) { var k = iso2(y, m, d);
+    h += '<button type="button" class="cal-d' + (k === td ? ' today' : '') + '" data-c="day" data-v="' + k + '" aria-pressed="' + (S.calDay === k) + '">' + d + (has[k] ? '<i></i>' : '') + '</button>'; }
+  h += '</div></section>';
+  var day = evs.filter(function (e) { return String(e.event_date).slice(0, 10) === S.calDay; }).sort(function (a, b) { return String(a.start_time || '').localeCompare(String(b.start_time || '')); });
+  h += '<section class="card"><div class="cal-h"><p class="kicker">' + esc(fdate(S.calDay)) + '</p>' + (S.calEdit && S.calEdit.id === null ? '' : '<button type="button" class="solid pink" data-c="add">' + cx('add') + '</button>') + '</div>';
+  if (S.calEdit && S.calEdit.id === null) h += calEvForm(S.calEdit, stu.id);
+  h += day.length ? day.map(calEvHtml).join('') : (S.calEdit && S.calEdit.id === null ? '' : '<p class="note">' + cx('none') + '</p>');
+  h += '</section>';
+  var up = evs.filter(function (e) { return String(e.event_date).slice(0, 10) >= td; }).slice(0, 6);
+  h += '<section class="card"><p class="kicker">' + cx('upcoming') + '</p>' + (up.length ? up.map(function (e) { return '<div class="cal-e"><span class="tm">' + esc(fdate(e.event_date)) + '</span><div class="tx"><b>' + esc(e.title) + '</b><small>' + esc(e.start_time ? hhmm(e.start_time) : '') + '</small></div></div>'; }).join('') : '<p class="note">' + cx('noUp') + '</p>') + '</section>';
+  return h;
+}
+document.addEventListener('click', async function (ev) {
+  var b = ev.target.closest('[data-c]'); if (!b) return;
+  var a = b.dataset.c, id = b.dataset.id ? Number(b.dataset.id) : null;
+  if (a === 'prev' || a === 'next') { var mm = S.calMonth[1] + (a === 'next' ? 1 : -1), yy = S.calMonth[0]; if (mm < 0) { mm = 11; yy--; } if (mm > 11) { mm = 0; yy++; } S.calMonth = [yy, mm]; render(); return; }
+  if (a === 'day') { S.calDay = b.dataset.v; S.calEdit = null; S.calDel = null; render(); return; }
+  if (a === 'add') { S.calEdit = { id: null, vals: {} }; render(); return; }
+  if (a === 'cancel') { S.calEdit = null; render(); return; }
+  if (a === 'edit') { var e = D.cal.filter(function (x) { return x.id === id; })[0]; S.calEdit = { id: id, vals: Object.assign({}, e, { event_date: String(e.event_date).slice(0, 10) }) }; render(); return; }
+  if (a === 'ask') { S.calDel = id; render(); return; }
+  if (a === 'delno') { S.calDel = null; render(); return; }
+  if (a === 'del') { var d = await sb.from('calendar_events').delete().eq('id', id); S.calDel = null; if (d.error) toast(t('saveErr')); else { await loadCal(); toast(t('saved')); } render(); return; }
+  if (a === 'save') {
+    var f = {}; document.querySelectorAll('#cform [data-cf]').forEach(function (n) { f[n.dataset.cf] = n.value; });
+    if (!String(f.title || '').trim() || !f.event_date) { toast(cx('title')); return; }
+    var row = { title: f.title.trim(), event_date: f.event_date, start_time: f.start_time || null, end_time: f.end_time || null, note: f.note || '' }, ed = S.calEdit, r;
+    r = ed.id ? await sb.from('calendar_events').update(row).eq('id', ed.id) : await sb.from('calendar_events').insert(Object.assign({ student_id: b.dataset.sid }, row));
+    if (r.error) { toast(t('saveErr')); console.error(r.error); return; }
+    S.calDay = f.event_date; S.calEdit = null; await loadCal(); toast(t('saved')); render();
   }
 });
 
