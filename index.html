@@ -272,6 +272,23 @@ html.w-on .app { display: none; }
 }
 @media (max-width: 600px) { .w-stats { grid-template-columns: 1fr 1fr; } .w-num { font-size: 36px; } }
 @media (max-width: 480px) { .w-ico { display: none; } .w-logo small { display: none; } .w-logo b { display: none; } .w-head .w-in { gap: 8px; } }
+/* собрания */
+.tabs-in { grid-auto-columns: minmax(62px, 1fr); overflow-x: auto; scrollbar-width: none; }
+.mt-when { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-weight: 600; }
+.mt-when small { color: var(--muted); font-weight: 500; }
+.mt-pr { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.mt-pr:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.mt-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mt-notes { white-space: pre-wrap; margin: 8px 0; line-height: 1.45; }
+.mt-t { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px dashed var(--line); }
+.mt-t input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+.mt-t .tx { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mt-t .mm { font-size: 12.5px; color: var(--muted); display: block; }
+.mt-t.done .tx b { text-decoration: line-through; color: var(--muted); }
+.mt-t.late .mm { color: var(--bad); font-weight: 700; }
+.mt-mem { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px dashed var(--line); }
+.mt-my .mt-t:first-of-type { border-top: 0; }
+
 /* ===================== IDP ===================== */
 .idp-tb { display: grid; gap: 10px; }
 .idp-tb > .hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -817,6 +834,7 @@ function navKeys() {
   var me = D.students[S.uid];
   if (!isStaff()) return me ? cabinetTabs(me) : [];
   var k = []; if (me) k.push('me'); k.push('grades'); if (S.admin) { k.push('students'); k.push('months'); k.push('schedule'); k.push('site'); }
+  if (D.mSer.length) k.push('meet');
   return k;
 }
 function curKey() { return isStaff() ? S.nav : S.tab; }
@@ -918,6 +936,7 @@ function render() {
     else if (S.nav === 'months') body = viewMonths();
     else if (S.nav === 'schedule') body = viewFullSchedule();
     else if (S.nav === 'site') body = viewSiteAdmin();
+    else if (S.nav === 'meet') body = viewMeet();
   } else if (me2) {
     var tb2 = cabinetTabs(me2); if (tb2.indexOf(S.tab) < 0) S.tab = tb2[0];
     body = studentBody(me2, S.tab, false); showPeriod = ['book', 'edu', 'eng', 'spec', 'steps'].indexOf(S.tab) >= 0;
@@ -935,7 +954,7 @@ async function go() { try { await loadScores(S.period); } catch (e) { toast(t('l
 async function afterLogin(user) {
   S.uid = user.id; S.loggedIn = true; el('view').innerHTML = '<p class="note">' + t('loading') + '</p>';
   try { await loadAll(); } catch (e) { toast(t('loadErr')); console.error(e); }
-  await loadIdp();
+  await loadIdp(); await loadMeet();
   await loadCustomCover(); coverKey = null;
   var keys = navKeys(); S.nav = keys[0] || 'me'; S.tab = (D.students[S.uid] ? cabinetTabs(D.students[S.uid])[0] : 'schedule');
   render();
@@ -1298,6 +1317,151 @@ document.addEventListener('change', async function (e) {
   if (e.target.id !== 'sitefile') return;
   var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f || !S.siteEdit) return;
   try { var ph = SITE[S.siteEdit.type].ph; S.siteEdit.photo = await shrinkTo(f, ph[0], ph[1]); render(); } catch (err) { toast(t('coverBad')); }
+});
+
+/* ===================== собрания ===================== */
+var MX = {
+  ru: { meet: 'Собрания', myTasks: 'Мои задачи', none: 'Задач нет', when: 'Когда', tbd: 'время уточняется', next: 'ближайшее', protocols: 'Протоколы', noProt: 'Протоколов пока нет',
+    addProt: '+ Протокол', date: 'Дата', notes: 'Что обсудили / решили', addTask: '+ Задача', task: 'Задача', who: 'Кто', due: 'Срок', nobody: '— никто —', late: 'просрочено',
+    edit: 'Изменить', del: 'Удалить', delAsk: 'Удалить? Это нельзя отменить.', yes: 'Да, удалить', no: 'Нет', members: 'Участники', writer: 'ведёт протокол', add: 'Добавить', day: 'День', time: 'Время',
+    kind: { admins: 'Админы', boys: 'Ребята', girls: 'Девушки' }, nothing: 'Для вас собраний пока нет.', from: 'из собрания', pick: 'Выберите человека' },
+  kk: { meet: 'Жиналыстар', myTasks: 'Менің тапсырмаларым', none: 'Тапсырма жоқ', when: 'Қашан', tbd: 'уақыты нақтылануда', next: 'жақын', protocols: 'Хаттамалар', noProt: 'Хаттама әзірге жоқ',
+    addProt: '+ Хаттама', date: 'Күні', notes: 'Не талқыланды / шешілді', addTask: '+ Тапсырма', task: 'Тапсырма', who: 'Кім', due: 'Мерзімі', nobody: '— ешкім —', late: 'мерзімі өтті',
+    edit: 'Өзгерту', del: 'Жою', delAsk: 'Жою керек пе? Қайтару мүмкін емес.', yes: 'Иә, жою', no: 'Жоқ', members: 'Қатысушылар', writer: 'хаттама жүргізеді', add: 'Қосу', day: 'Күн', time: 'Уақыт',
+    kind: { admins: 'Әкімшілер', boys: 'Ұлдар', girls: 'Қыздар' }, nothing: 'Сізге жиналыс әзірге жоқ.', from: 'жиналыстан', pick: 'Адамды таңдаңыз' }
+};
+function mx(k) { return MX[S.lang][k]; }
+I18N.ru.meet = MX.ru.meet; I18N.kk.meet = MX.kk.meet;
+ICONS.meet = '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3.5 19c.5-3.5 3-5.2 5.5-5.2s5 1.7 5.5 5.2M15.5 14.2c2.6-.3 4.6 1.2 5 4.3"/>';
+S.meetKind = null; S.meetEdit = null; S.meetDel = null; S.meetMem = false;
+D.mSer = []; D.mMem = []; D.mMeet = []; D.mTask = []; D.mPeople = {};
+async function loadMeet() {
+  try {
+    var a = await Promise.all([fetchAll('meeting_series', function (q) { return q.order('kind'); }), fetchAll('meeting_members', function (q) { return q.order('kind'); }),
+      fetchAll('meetings', function (q) { return q.order('held_on', { ascending: false }).order('id', { ascending: false }); }), fetchAll('meeting_tasks', function (q) { return q.order('id'); })]);
+    D.mSer = a[0]; D.mMem = a[1]; D.mMeet = a[2]; D.mTask = a[3];
+    var pr = await sb.rpc('meeting_people'); D.mPeople = {};
+    (pr.data || []).forEach(function (p) { D.mPeople[p.id] = p; });
+  } catch (e) { console.error(e); D.mSer = []; }
+}
+function mName(id) { var p = D.mPeople[id] || D.profiles[id]; return p ? (p.full_name || p.username) : '—'; }
+function todayIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function nextDate(wd) {
+  var d = new Date(), js = d.getDay() === 0 ? 7 : d.getDay(), add = (wd - js + 7) % 7; d.setDate(d.getDate() + add);
+  return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2);
+}
+function canWriteMeet(k) { return S.admin || D.mMem.some(function (m) { return m.kind === k && m.user_id === S.uid && m.can_write; }); }
+function meetTaskHtml(tk, k) {
+  var late = !tk.done && tk.due_date && String(tk.due_date).slice(0, 10) < todayIso();
+  var mine = tk.assignee_id === S.uid, w = canWriteMeet(k), ask = S.meetDel === 't:' + tk.id;
+  if (S.meetEdit && S.meetEdit.type === 'task' && S.meetEdit.id === tk.id) return meetTaskForm(S.meetEdit, k);
+  var h = '<div class="mt-t' + (tk.done ? ' done' : '') + (late ? ' late' : '') + '"><input type="checkbox" data-m="tick" data-id="' + tk.id + '"' + (tk.done ? ' checked' : '') + ((mine || w) ? '' : ' disabled') + '>' +
+    '<div class="tx"><b>' + esc(tk.text) + '</b><span class="mm">' + esc(tk.assignee_id ? mName(tk.assignee_id) : mx('nobody')) + (tk.due_date ? ' · ' + esc(fdate(tk.due_date)) : '') + (late ? ' · ' + mx('late') : '') + '</span></div>';
+  if (w) h += ask ? '<span class="btns"><button type="button" class="ghost" data-m="deltk" data-id="' + tk.id + '">' + mx('yes') + '</button><button type="button" class="ghost" data-m="delno">' + mx('no') + '</button></span>'
+    : '<span class="btns"><button type="button" class="ghost" data-m="edittk" data-id="' + tk.id + '">' + mx('edit') + '</button><button type="button" class="ghost" data-m="asktk" data-id="' + tk.id + '">✕</button></span>';
+  return h + '</div>';
+}
+function meetTaskForm(ed, k) {
+  var people = D.mMem.filter(function (m) { return m.kind === k; });
+  return '<div class="mt-t" id="mform"><div class="tx"><label class="f">' + mx('task') + '<input class="t" data-mf="text" value="' + esc(ed.vals.text || '') + '"></label>' +
+    '<label class="f">' + mx('who') + '<select class="t" data-mf="assignee_id"><option value="">' + mx('nobody') + '</option>' + people.map(function (m) { return '<option value="' + m.user_id + '"' + (ed.vals.assignee_id === m.user_id ? ' selected' : '') + '>' + esc(mName(m.user_id)) + '</option>'; }).join('') + '</select></label>' +
+    '<label class="f">' + mx('due') + '<input class="t" type="date" data-mf="due_date" value="' + esc(ed.vals.due_date ? String(ed.vals.due_date).slice(0, 10) : '') + '"></label>' +
+    '<div class="btns"><button type="button" class="solid pink" data-m="save">' + t('save') + '</button><button type="button" class="ghost" data-m="cancel">' + t('cancel') + '</button></div></div></div>';
+}
+function meetProtoHtml(m) {
+  var w = canWriteMeet(m.kind), tasks = D.mTask.filter(function (x) { return x.meeting_id === m.id; }), ed = S.meetEdit;
+  if (ed && ed.type === 'meeting' && ed.id === m.id) return meetProtoForm(ed);
+  var h = '<div class="mt-pr"><div class="mt-h"><b>' + esc(fdate(m.held_on)) + '</b>';
+  if (w) h += S.meetDel === 'm:' + m.id ? '<span class="btns"><button type="button" class="ghost" data-m="delm" data-id="' + m.id + '">' + mx('yes') + '</button><button type="button" class="ghost" data-m="delno">' + mx('no') + '</button></span>'
+    : '<span class="btns"><button type="button" class="ghost" data-m="editm" data-id="' + m.id + '">' + mx('edit') + '</button><button type="button" class="ghost" data-m="askm" data-id="' + m.id + '">' + mx('del') + '</button></span>';
+  h += '</div>';
+  if (S.meetDel === 'm:' + m.id) h += '<p class="note">' + mx('delAsk') + '</p>';
+  if (m.notes) h += '<div class="mt-notes">' + esc(m.notes) + '</div>';
+  tasks.forEach(function (tk) { h += meetTaskHtml(tk, m.kind); });
+  if (ed && ed.type === 'task' && ed.id === null && ed.mid === m.id) h += meetTaskForm(ed, m.kind);
+  else if (w) h += '<div style="margin-top:8px"><button type="button" class="ghost" data-m="addtk" data-id="' + m.id + '">' + mx('addTask') + '</button></div>';
+  return h + '</div>';
+}
+function meetProtoForm(ed) {
+  return '<div class="mt-pr" id="mform"><label class="f">' + mx('date') + '<input class="t" type="date" data-mf="held_on" value="' + esc(ed.vals.held_on || todayIso()) + '"></label>' +
+    '<label class="f">' + mx('notes') + '<textarea class="t" rows="6" data-mf="notes">' + esc(ed.vals.notes || '') + '</textarea></label>' +
+    '<div class="btns"><button type="button" class="solid pink" data-m="save">' + t('save') + '</button><button type="button" class="ghost" data-m="cancel">' + t('cancel') + '</button></div></div>';
+}
+function viewMeet() {
+  if (!D.mSer.length) return '<p class="note">' + mx('nothing') + '</p>';
+  var kinds = D.mSer.map(function (s) { return s.kind; });
+  if (kinds.indexOf(S.meetKind) < 0) S.meetKind = kinds[0];
+  var k = S.meetKind, ser = D.mSer.filter(function (s) { return s.kind === k; })[0], ed = S.meetEdit, td = todayIso();
+  var out = '<div class="seg scroll" role="group">' + kinds.map(function (x) { return '<button type="button" data-m="kind" data-v="' + x + '" aria-pressed="' + (k === x) + '">' + esc(mx('kind')[x]) + '</button>'; }).join('') + '</div>';
+  var mine = D.mTask.filter(function (x) { return x.assignee_id === S.uid && !x.done; });
+  out += '<section class="card mt-my"><p class="kicker">' + mx('myTasks') + '</p>' + (mine.length ? mine.map(function (tk) {
+    var mt = D.mMeet.filter(function (m) { return m.id === tk.meeting_id; })[0]; return meetTaskHtml(tk, mt ? mt.kind : k); }).join('') : '<p class="note">' + mx('none') + '</p>') + '</section>';
+  var title = S.lang === 'kk' ? ser.title_kk : ser.title_ru;
+  out += '<section class="card"><p class="kicker">' + esc(title || mx('kind')[k]) + '</p>';
+  if (S.admin && ed && ed.type === 'series') {
+    out += '<div id="mform"><label class="f">' + mx('day') + '<select class="t" data-mf="weekday">' + DAYS[S.lang].map(function (d, i) { return '<option value="' + (i + 1) + '"' + (ser.weekday === i + 1 ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="f">' + mx('time') + '<input class="t" type="time" data-mf="start_time" value="' + esc(hhmm(ser.start_time)) + '"></label>' +
+      '<div class="btns"><button type="button" class="solid pink" data-m="save">' + t('save') + '</button><button type="button" class="ghost" data-m="cancel">' + t('cancel') + '</button></div></div>';
+  } else {
+    out += '<div class="mt-when"><span>' + (ser.weekday ? esc(DAYS[S.lang][ser.weekday - 1]) : '—') + ' · ' + (ser.start_time ? esc(hhmm(ser.start_time)) : mx('tbd')) + '</span>' +
+      (ser.weekday ? '<small>' + mx('next') + ': ' + nextDate(ser.weekday) + '</small>' : '') +
+      (S.admin ? '<button type="button" class="ghost" data-m="editser">' + mx('edit') + '</button>' : '') + '</div>';
+  }
+  var mem = D.mMem.filter(function (m) { return m.kind === k; });
+  out += '<p class="note">' + mem.map(function (m) { return esc(mName(m.user_id)) + (m.can_write ? ' ✎' : ''); }).join(', ') + '</p>';
+  if (S.admin) {
+    out += '<button type="button" class="ghost" data-m="memtoggle">' + mx('members') + (S.meetMem ? ' ▴' : ' ▾') + '</button>';
+    if (S.meetMem) {
+      out += mem.map(function (m) { return '<div class="mt-mem"><span>' + esc(mName(m.user_id)) + '</span><span class="btns"><label><input type="checkbox" data-m="writer" data-uid="' + m.user_id + '"' + (m.can_write ? ' checked' : '') + '> ' + mx('writer') + '</label><button type="button" class="ghost" data-m="delmem" data-uid="' + m.user_id + '">✕</button></span></div>'; }).join('');
+      var cand = Object.keys(D.mPeople).filter(function (id) { return !mem.some(function (m) { return m.user_id === id; }); });
+      out += '<div class="btns" style="margin-top:8px"><select class="t" id="mnew"><option value="">' + mx('pick') + '</option>' + cand.map(function (id) { return '<option value="' + id + '">' + esc(mName(id)) + '</option>'; }).join('') + '</select><button type="button" class="ghost" data-m="addmem">' + mx('add') + '</button></div>';
+    }
+  }
+  out += '</section><section class="card"><div class="mt-h"><p class="kicker">' + mx('protocols') + '</p>' + (canWriteMeet(k) && !(ed && ed.type === 'meeting' && ed.id === null) ? '<button type="button" class="solid pink" data-m="addm">' + mx('addProt') + '</button>' : '') + '</div>';
+  if (ed && ed.type === 'meeting' && ed.id === null) out += meetProtoForm(ed);
+  var list = D.mMeet.filter(function (m) { return m.kind === k; });
+  out += list.length ? list.map(meetProtoHtml).join('') : '<p class="note">' + mx('noProt') + '</p>';
+  return out + '</section>';
+}
+function mRead() { var o = {}; document.querySelectorAll('#mform [data-mf]').forEach(function (n) { o[n.dataset.mf] = n.value; }); return o; }
+async function mDone(r) { if (r && r.error) { toast(t('saveErr')); console.error(r.error); } else { await loadMeet(); S.meetEdit = null; S.meetDel = null; toast(t('saved')); } render(); }
+document.addEventListener('change', async function (ev) {
+  var x = ev.target; if (!x.dataset || !x.dataset.m) return;
+  if (x.dataset.m === 'tick') { await mDone(await sb.from('meeting_tasks').update({ done: x.checked }).eq('id', Number(x.dataset.id))); }
+  if (x.dataset.m === 'writer') { await mDone(await sb.from('meeting_members').update({ can_write: x.checked }).eq('kind', S.meetKind).eq('user_id', x.dataset.uid)); }
+});
+document.addEventListener('click', async function (ev) {
+  var b = ev.target.closest('[data-m]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT') return;
+  var a = b.dataset.m, k = S.meetKind, id = b.dataset.id ? Number(b.dataset.id) : null;
+  if (a === 'kind') { S.meetKind = b.dataset.v; S.meetEdit = null; S.meetDel = null; render(); return; }
+  if (a === 'cancel') { S.meetEdit = null; render(); return; }
+  if (a === 'delno') { S.meetDel = null; render(); return; }
+  if (a === 'memtoggle') { S.meetMem = !S.meetMem; render(); return; }
+  if (a === 'editser') { S.meetEdit = { type: 'series' }; render(); return; }
+  if (a === 'addm') { S.meetEdit = { type: 'meeting', id: null, vals: {} }; render(); return; }
+  if (a === 'editm') { var m = D.mMeet.filter(function (x) { return x.id === id; })[0]; S.meetEdit = { type: 'meeting', id: id, vals: { held_on: String(m.held_on).slice(0, 10), notes: m.notes } }; render(); return; }
+  if (a === 'askm') { S.meetDel = 'm:' + id; render(); return; }
+  if (a === 'addtk') { S.meetEdit = { type: 'task', id: null, mid: id, vals: {} }; render(); return; }
+  if (a === 'edittk') { var tk = D.mTask.filter(function (x) { return x.id === id; })[0]; S.meetEdit = { type: 'task', id: id, mid: tk.meeting_id, vals: Object.assign({}, tk) }; render(); return; }
+  if (a === 'asktk') { S.meetDel = 't:' + id; render(); return; }
+  if (a === 'delm') { await mDone(await sb.from('meetings').delete().eq('id', id)); return; }
+  if (a === 'deltk') { await mDone(await sb.from('meeting_tasks').delete().eq('id', id)); return; }
+  if (a === 'delmem') { await mDone(await sb.from('meeting_members').delete().eq('kind', k).eq('user_id', b.dataset.uid)); return; }
+  if (a === 'addmem') { var v = el('mnew').value; if (!v) return; await mDone(await sb.from('meeting_members').insert({ kind: k, user_id: v, can_write: false })); return; }
+  if (a === 'save') {
+    var ed = S.meetEdit, f = mRead(), r;
+    if (!ed) return;
+    if (ed.type === 'series') r = await sb.from('meeting_series').update({ weekday: Number(f.weekday), start_time: f.start_time || null }).eq('kind', k);
+    else if (ed.type === 'meeting') {
+      var row = { held_on: f.held_on || todayIso(), notes: f.notes || '' };
+      r = ed.id ? await sb.from('meetings').update(row).eq('id', ed.id) : await sb.from('meetings').insert(Object.assign({ kind: k }, row));
+    } else if (ed.type === 'task') {
+      if (!String(f.text || '').trim()) { toast(mx('task')); return; }
+      var tr = { text: f.text.trim(), assignee_id: f.assignee_id || null, due_date: f.due_date || null };
+      r = ed.id ? await sb.from('meeting_tasks').update(tr).eq('id', ed.id) : await sb.from('meeting_tasks').insert(Object.assign({ meeting_id: ed.mid }, tr));
+    }
+    await mDone(r);
+  }
 });
 
 /* ===================== IDP (5 направлений) ===================== */
