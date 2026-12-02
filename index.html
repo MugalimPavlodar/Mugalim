@@ -306,6 +306,29 @@ html.w-on .app { display: none; }
 .cal-e .tx { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .cal-e .tx small { display: block; color: var(--muted); }
 
+/* встречи: недельная таблица */
+.mk-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+.mk-t { border-collapse: separate; border-spacing: 0; font-size: 13px; min-width: 100%; }
+.mk-t th, .mk-t td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 0; text-align: center; white-space: nowrap; }
+.mk-t thead th { position: sticky; top: 0; background: var(--surface); font-size: 11.5px; padding: 6px 4px; min-width: 44px; color: var(--muted); }
+.mk-t th.cur { color: var(--accent); }
+.mk-t .nm { position: sticky; left: 0; z-index: 1; background: var(--surface); text-align: left; padding: 8px 10px; min-width: 150px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.mk-t thead .nm { z-index: 2; }
+.mk-t .tot { padding: 0 6px; color: var(--muted); font-weight: 700; min-width: 40px; }
+.mk-t .grp td { background: var(--bg); text-align: left; padding: 6px 0; font-weight: 700; color: var(--accent); font-size: 12px; }
+.mk-t .gt { position: sticky; left: 10px; display: inline-block; }
+.mk-c { width: 100%; min-height: 36px; border: 0; background: transparent; color: var(--ink); font-weight: 700; font-size: 14px; padding: 0; }
+.mk-c.v1 { background: rgba(80, 200, 120, .28); }
+.mk-c.v0 { background: rgba(255, 110, 100, .30); }
+.mk-c.vn { background: rgba(150, 150, 150, .25); }
+.mk-c[disabled] { opacity: .5; }
+.mk-leg { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+.om-r { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.om-r .nm { flex: 1; min-width: 140px; }
+.om-r .nm small { display: block; color: var(--muted); font-size: 12.5px; }
+.om-ok { color: #6fcf97; font-weight: 700; font-size: 13px; }
+.om-no { color: var(--bad); font-weight: 700; font-size: 13px; }
+
 /* ===================== IDP ===================== */
 .idp-tb { display: grid; gap: 10px; }
 .idp-tb > .hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -863,6 +886,7 @@ function navKeys() {
   if (!isStaff()) return me ? cabinetTabs(me) : [];
   var k = []; if (me) k.push('me'); k.push('grades'); if (S.admin) { k.push('students'); k.push('months'); k.push('schedule'); k.push('site'); }
   if (D.mSer.length) { if (!S.admin) k.push('schedule'); k.push('meet'); }
+  if (S.admin || S.mg.length) k.push('om');
   return k;
 }
 function curKey() { return isStaff() ? S.nav : S.tab; }
@@ -965,6 +989,7 @@ function render() {
     else if (S.nav === 'schedule') body = viewFullSchedule();
     else if (S.nav === 'site') body = viewSiteAdmin();
     else if (S.nav === 'meet') body = viewMeet();
+    else if (S.nav === 'om') body = viewOm();
   } else if (me2) {
     var tb2 = cabinetTabs(me2); if (tb2.indexOf(S.tab) < 0) S.tab = tb2[0];
     body = studentBody(me2, S.tab, false); showPeriod = ['book', 'edu', 'eng', 'spec', 'steps'].indexOf(S.tab) >= 0;
@@ -975,6 +1000,7 @@ function render() {
   var pb = el('periodbar'); pb.hidden = !showPeriod;
   pb.innerHTML = D.periods.map(function (p) { return '<button type="button" data-period="' + p.id + '" aria-pressed="' + (S.period === p.id) + '">' + esc(S.lang === 'kk' ? p.name_kk : p.name_ru) + '</button>'; }).join('');
   view.innerHTML = body;
+  if (typeof omAfterRender === 'function') omAfterRender();
 }
 async function go() { try { await loadScores(S.period); } catch (e) { toast(t('loadErr')); } render(); }
 
@@ -982,7 +1008,7 @@ async function go() { try { await loadScores(S.period); } catch (e) { toast(t('l
 async function afterLogin(user) {
   S.uid = user.id; S.loggedIn = true; el('view').innerHTML = '<p class="note">' + t('loading') + '</p>';
   try { await loadAll(); } catch (e) { toast(t('loadErr')); console.error(e); }
-  await loadIdp(); await loadMeet(); await loadNotes(); await loadCal();
+  await loadIdp(); await loadMeet(); await loadNotes(); await loadCal(); await loadOm();
   await loadCustomCover(); coverKey = null;
   var keys = navKeys(); S.nav = keys[0] || 'me'; S.tab = (D.students[S.uid] ? cabinetTabs(D.students[S.uid])[0] : 'schedule');
   render();
@@ -1614,6 +1640,100 @@ document.addEventListener('click', async function (ev) {
     r = ed.id ? await sb.from('calendar_events').update(row).eq('id', ed.id) : await sb.from('calendar_events').insert(Object.assign({ student_id: b.dataset.sid }, row));
     if (r.error) { toast(t('saveErr')); console.error(r.error); return; }
     S.calDay = f.event_date; S.calEdit = null; await loadCal(); toast(t('saved')); render();
+  }
+});
+
+/* ===================== встречи: недельная таблица ===================== */
+var OX = {
+  ru: { om: 'Встречи', hint: 'Нажмите на клетку: 1 — встреча была, 0 — не было, н — отсутствовал, пусто — не отмечено. Видят только вы и админы.', legend1: '1 была', legend0: '0 не было', legendn: 'н отсутствовал',
+    tabGrid: 'Таблица', tabAll: 'Обзор', mentors: 'Менторы', add: 'Добавить в таблицу', pick: 'Студент…', total: 'Σ', week: 'эта неделя', all: 'всего', empty: 'Пока некого отмечать.', staffGrp: 'Менторы (встречи админов)', of: 'из' },
+  kk: { om: 'Кездесулер', hint: 'Ұяшыққа басыңыз: 1 — кездесу болды, 0 — болмады, н — қатыспады, бос — белгіленбеген. Тек сіз бен админдер көреді.', legend1: '1 болды', legend0: '0 болмады', legendn: 'н қатыспады',
+    tabGrid: 'Кесте', tabAll: 'Шолу', mentors: 'Менторлар', add: 'Кестеге қосу', pick: 'Студент…', total: 'Σ', week: 'осы апта', all: 'барлығы', empty: 'Әзірге белгілейтін ешкім жоқ.', staffGrp: 'Менторлар (әкімші кездесулері)', of: '/' }
+};
+function ox(k) { return OX[S.lang][k]; }
+I18N.ru.om = OX.ru.om; I18N.kk.om = OX.kk.om;
+ICONS.om = '<circle cx="8.5" cy="8" r="3"/><circle cx="16.5" cy="8" r="3"/><path d="M3 19c.4-3.2 2.7-5 5.5-5s5.1 1.8 5.5 5M13.5 14.3c.9-.2 1.9-.3 3-.3 2.5 0 4.4 1.7 4.8 5"/>';
+var MK_START = '2026-08-31';
+D.mk = {}; S.omTab = 'grid'; S.omExtra = {}; S.omScrolled = false;
+async function loadOm() {
+  try { var a = await fetchAll('meeting_marks', function (q) { return q.order('week'); }); D.mk = {}; a.forEach(function (m) { D.mk[m.guest_id + '|' + String(m.week).slice(0, 10)] = m.status; }); }
+  catch (e) { console.error(e); D.mk = {}; }
+}
+function dIso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function mkWeeks() {
+  var out = [], d = new Date(MK_START + 'T00:00:00'), n = new Date(), js = n.getDay() === 0 ? 7 : n.getDay(), cur = new Date(n.getFullYear(), n.getMonth(), n.getDate() - (js - 1));
+  while (d <= cur) { out.push(dIso(d)); d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7); }
+  return out;
+}
+function mkGroups() {   // [{title, ids:[…]}]
+  var groups = [], mine = S.admin ? D.mgroups : S.mg, taken = {};
+  mine.slice().sort(function (a, b) { return (a.course - b.course) || String(a.name).localeCompare(String(b.name)); }).forEach(function (g) {
+    var ids = Object.keys(D.students).filter(function (k) { return D.students[k].mentor_group_id === g.id && k !== S.uid; }).sort(function (a, b) { return pname(a).localeCompare(pname(b), 'ru'); });
+    ids.forEach(function (k) { taken[k] = 1; });
+    if (ids.length) groups.push({ title: g.name + (g.mentor_id ? ' · ' + pname(g.mentor_id) : ''), ids: ids });
+  });
+  if (S.admin) {
+    var seen = {}, ments = [];
+    D.mgroups.forEach(function (g) { if (g.mentor_id && g.mentor_id !== S.uid && !seen[g.mentor_id]) { seen[g.mentor_id] = 1; ments.push(g.mentor_id); taken[g.mentor_id] = 1; } });
+    if (ments.length) groups.push({ title: ox('staffGrp'), ids: ments.sort(function (a, b) { return pname(a).localeCompare(pname(b), 'ru'); }) });
+  }
+  var extra = {}; Object.keys(S.omExtra).forEach(function (k) { extra[k] = 1; });
+  Object.keys(D.mk).forEach(function (k) { extra[k.split('|')[0]] = 1; });
+  var ex = Object.keys(extra).filter(function (k) { return !taken[k] && k !== S.uid && (S.admin || D.students[k]); }).sort(function (a, b) { return pname(a).localeCompare(pname(b), 'ru'); });
+  if (ex.length) groups.push({ title: '+', ids: ex });
+  return groups;
+}
+function mkCell(gid, wk) {
+  var v = D.mk[gid + '|' + wk];
+  return '<td><button type="button" class="mk-c' + (v ? ' v' + v : '') + '" data-o="cell" data-gid="' + gid + '" data-wk="' + wk + '">' + (v === 'n' ? 'н' : (v || '')) + '</button></td>';
+}
+function viewOm() {
+  var seg = S.admin ? '<div class="seg wide" role="group"><button type="button" data-o="tab" data-v="grid" aria-pressed="' + (S.omTab === 'grid') + '">' + ox('tabGrid') + '</button><button type="button" data-o="tab" data-v="all" aria-pressed="' + (S.omTab === 'all') + '">' + ox('tabAll') + '</button></div>' : '';
+  var weeks = mkWeeks(), groups = mkGroups(), curWk = weeks[weeks.length - 1];
+  if (S.admin && S.omTab === 'all') {
+    var h = '';
+    groups.forEach(function (g) {
+      var thisW = g.ids.filter(function (k) { return D.mk[k + '|' + curWk] === '1'; }).length, tot = 0, ones = 0;
+      g.ids.forEach(function (k) { weeks.forEach(function (w) { var v = D.mk[k + '|' + w]; if (v) tot++; if (v === '1') ones++; }); });
+      h += '<div class="om-r"><div class="nm"><b>' + esc(g.title) + '</b><small>' + ox('week') + ': ' + thisW + ' ' + ox('of') + ' ' + g.ids.length + ' · ' + ox('all') + ': ' + ones + ' ' + ox('of') + ' ' + tot + '</small></div><span class="' + (thisW < g.ids.length ? 'om-no' : 'om-ok') + '">' + (g.ids.length ? Math.round(thisW / g.ids.length * 100) : 0) + '%</span></div>';
+    });
+    return seg + '<section class="card"><p class="kicker">' + ox('mentors') + '</p>' + (h || '<p class="note">' + ox('empty') + '</p>') + '</section>';
+  }
+  if (!groups.length) return seg + '<p class="note">' + ox('empty') + '</p>';
+  var t1 = '<div class="mk-wrap" id="mkwrap"><table class="mk-t"><thead><tr><th class="nm"></th><th>' + ox('total') + '</th>' + weeks.map(function (w) { var p = w.split('-'); return '<th' + (w === curWk ? ' class="cur"' : '') + '>' + p[2] + '.' + p[1] + '</th>'; }).join('') + '</tr></thead><tbody>';
+  groups.forEach(function (g) {
+    t1 += '<tr class="grp"><td colspan="' + (weeks.length + 2) + '"><span class="gt">' + esc(g.title) + '</span></td></tr>';
+    g.ids.forEach(function (k) {
+      var ones = weeks.filter(function (w) { return D.mk[k + '|' + w] === '1'; }).length;
+      t1 += '<tr><td class="nm">' + esc(pname(k)) + '</td><td class="tot">' + ones + '</td>' + weeks.map(function (w) { return mkCell(k, w); }).join('') + '</tr>';
+    });
+  });
+  t1 += '</tbody></table></div>';
+  var extra = '';
+  if (S.admin) {
+    var shown = {}; groups.forEach(function (g) { g.ids.forEach(function (k) { shown[k] = 1; }); });
+    var opts = Object.keys(D.students).filter(function (k) { return !shown[k]; }).sort(function (a, b) { return pname(a).localeCompare(pname(b), 'ru'); });
+    if (opts.length) extra = '<div class="btns" style="margin-top:10px"><select class="t" id="onew"><option value="">' + ox('pick') + '</option>' + opts.map(function (k) { return '<option value="' + k + '">' + esc(pname(k)) + '</option>'; }).join('') + '</select><button type="button" class="ghost" data-o="addother">' + ox('add') + '</button></div>';
+  }
+  return seg + '<section class="card"><p class="note">' + ox('hint') + '</p><div class="mk-leg"><span>' + ox('legend1') + '</span><span>' + ox('legend0') + '</span><span>' + ox('legendn') + '</span></div>' + t1 + extra + '</section>';
+}
+function omAfterRender() {
+  var w = document.getElementById('mkwrap'); if (!w) { S.omScrolled = false; return; } if (!S.omScrolled) { w.scrollLeft = w.scrollWidth; S.omScrolled = true; }
+}
+var MK_NEXT = { '': '1', '1': '0', '0': 'n', 'n': '' };
+document.addEventListener('click', async function (ev) {
+  var b = ev.target.closest('[data-o]'); if (!b || b.tagName === 'SELECT') return;
+  var a = b.dataset.o;
+  if (a === 'tab') { S.omTab = b.dataset.v; S.omScrolled = false; render(); omAfterRender(); return; }
+  if (a === 'addother') { var v = el('onew').value; if (!v) return; S.omExtra[v] = 1; render(); omAfterRender(); return; }
+  if (a === 'cell') {
+    var gid = b.dataset.gid, wk = b.dataset.wk, key = gid + '|' + wk, cur = D.mk[key] || '', nx = MK_NEXT[cur], r;
+    var sc = document.getElementById('mkwrap'), left = sc ? sc.scrollLeft : 0;
+    if (nx === '') r = await sb.from('meeting_marks').delete().eq('guest_id', gid).eq('week', wk);
+    else r = await sb.from('meeting_marks').upsert({ guest_id: gid, week: wk, status: nx }, { onConflict: 'guest_id,week' });
+    if (r.error) { toast(t('saveErr')); console.error(r.error); return; }
+    if (nx === '') delete D.mk[key]; else D.mk[key] = nx;
+    render(); var sc2 = document.getElementById('mkwrap'); if (sc2) sc2.scrollLeft = left;
   }
 });
 
