@@ -357,6 +357,7 @@ table.sch td.nm { text-align: left; white-space: normal; min-width: 150px; font-
 table.sch td.av { font-weight: 800; color: var(--accent-text, var(--accent)); }
 table.sch td.sp { text-align: left; white-space: normal; min-width: 90px; }
 table.sch input.sc.am { width: 86px; }
+table.sch input.sc.auto { color: var(--muted); font-style: italic; }
 table.sch input.sc { width: 62px; text-align: center; padding: 8px 4px; }
 .w-dirbtn { text-align: left; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; width: 100%; transition: border-color .15s, transform .15s; }
 .w-dirbtn:hover { border-color: var(--wy); transform: translateY(-2px); }
@@ -2070,10 +2071,10 @@ document.addEventListener('click', async function (ev) {
 
 /* ===================== протокол о стипендиях (админ) ===================== */
 var SC = {
-  ru: { schol: 'Стипендии', title: 'Протокол о стипендиях', hint: 'Все активные студенты уже в списке. Нажмите на число, чтобы изменить: сохраняется сразу. Ненужных уберите кнопкой ✕.', term: 'Семестр', newTerm: 'Новый семестр', newTermPh: 'напр. 2027-2028 · 1 семестр', mk: 'Создать',
-    fio: 'Студент', sex: 'Пол', go: 'G/O', course: 'Курс', spec: 'Мамандық', english: 'English', edu: 'Subject', book: 'Book', idp: 'IDP', seminar: 'Seminar', amount: 'Стипендия', avg: 'Среднее', add: '+ Добавить', pick: '— добавить ещё студента —', empty: 'Загружаю студентов…', copy: 'Скопировать для Excel', copied: 'Скопировано', rm: 'Убрать', bad: 'Число от 0 до 100', badAmt: 'Сумма: целое число', cnt: 'Стипендиатов', total: 'Итого', m: 'Ұл', f: 'Қыз', fillAll: 'Добавить всех студентов' },
-  kk: { schol: 'Шәкіртақы', title: 'Шәкіртақы хаттамасы', hint: 'Барлық белсенді студенттер тізімде. Санды басып өзгертіңіз: бірден сақталады. Қажет емесін ✕ арқылы алып тастаңыз.', term: 'Семестр', newTerm: 'Жаңа семестр', newTermPh: 'мыс. 2027-2028 · 1 семестр', mk: 'Құру',
-    fio: 'Студент', sex: 'Жынысы', go: 'G/O', course: 'Курс', spec: 'Мамандық', english: 'English', edu: 'Subject', book: 'Book', idp: 'IDP', seminar: 'Seminar', amount: 'Шәкіртақы', avg: 'Орташа', add: '+ Қосу', pick: '— тағы студент қосу —', empty: 'Студенттер жүктелуде…', copy: 'Excel үшін көшіру', copied: 'Көшірілді', rm: 'Алып тастау', bad: '0-ден 100-ге дейін сан', badAmt: 'Сома: бүтін сан', cnt: 'Шәкіртақы иелері', total: 'Барлығы', m: 'Ұл', f: 'Қыз', fillAll: 'Барлық студентті қосу' }
+  ru: { schol: 'Стипендии', title: 'Протокол о стипендиях', hint: 'Оценки подтянуты автоматически: среднее за месяцы семестра по оценкам менторов (серым), IDP по оценкам в IDP. Нажмите на число, чтобы заменить своим: сохраняется сразу. Очистите ячейку, чтобы вернуть автоматическое. Ненужных уберите кнопкой ✕.', term: 'Семестр', newTerm: 'Новый семестр', newTermPh: 'напр. 2027-2028 · 1 семестр', mk: 'Создать',
+    fio: 'Студент', sex: 'Пол', go: 'G/O', course: 'Курс', spec: 'Мамандық', english: 'English', edu: 'Subject', book: 'Book', idp: 'IDP', seminar: 'Seminar', amount: 'Стипендия', avg: 'Общий балл', add: '+ Добавить', pick: '— добавить ещё студента —', empty: 'Загружаю студентов…', copy: 'Скопировать для Excel', copied: 'Скопировано', rm: 'Убрать', bad: 'Число от 0 до 100', badAmt: 'Сумма: целое число', cnt: 'Стипендиатов', total: 'Итого', m: 'Ұл', f: 'Қыз', fillAll: 'Добавить всех студентов' },
+  kk: { schol: 'Шәкіртақы', title: 'Шәкіртақы хаттамасы', hint: 'Бағалар автоматты түрде алынды: семестр айларындағы менторлар бағасының орташасы (сұр), IDP — IDP бағаларынан. Өзіңіздікімен ауыстыру үшін санды басыңыз: бірден сақталады. Автоматты мәнді қайтару үшін ұяшықты тазалаңыз. Қажет емесін ✕ арқылы алып тастаңыз.', term: 'Семестр', newTerm: 'Жаңа семестр', newTermPh: 'мыс. 2027-2028 · 1 семестр', mk: 'Құру',
+    fio: 'Студент', sex: 'Жынысы', go: 'G/O', course: 'Курс', spec: 'Мамандық', english: 'English', edu: 'Subject', book: 'Book', idp: 'IDP', seminar: 'Seminar', amount: 'Шәкіртақы', avg: 'Жалпы балл', add: '+ Қосу', pick: '— тағы студент қосу —', empty: 'Студенттер жүктелуде…', copy: 'Excel үшін көшіру', copied: 'Көшірілді', rm: 'Алып тастау', bad: '0-ден 100-ге дейін сан', badAmt: 'Сома: бүтін сан', cnt: 'Шәкіртақы иелері', total: 'Барлығы', m: 'Ұл', f: 'Қыз', fillAll: 'Барлық студентті қосу' }
 };
 function sc(k) { return SC[S.lang][k]; }
 I18N.ru.schol = SC.ru.schol; I18N.kk.schol = SC.kk.schol;
@@ -2083,7 +2084,22 @@ D.sch = []; S.schTerm = null; S.schExtra = null; S.schFilled = {};
 async function loadSch() { try { D.sch = await fetchAll('scholarships', function (q) { return q.order('id'); }); } catch (e) { console.error(e); D.sch = []; } }
 var SCK = ['english', 'edu', 'book', 'idp', 'seminar'], SCAV = ['english', 'edu', 'book', 'idp'];
 var GO = { grant: 'Grant', opportunity: 'Opportunity', mentor: 'mentor' };
-function schAvg(r) { var v = SCAV.map(function (k) { return r[k]; }).filter(function (x) { return x != null && x !== ''; }).map(Number); return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null; }
+function schMonths() {
+  var m = String(S.schTerm || '').match(/(\d{4})\s*-\s*(\d{4}).*?(\d)\s*семестр/i), codes = null;
+  if (m) { var y1 = m[1], y2 = m[2]; codes = m[3] === '1' ? [y1 + '-08', y1 + '-09', y1 + '-10', y1 + '-11', y1 + '-12'] : [y2 + '-01', y2 + '-02', y2 + '-03', y2 + '-04', y2 + '-05', y2 + '-06']; }
+  return D.periods.filter(function (p) { return !codes || codes.indexOf(p.code) >= 0; });
+}
+function schAuto(sid, k) {
+  var vals = [];
+  if (k === 'idp') { Object.keys(D.idpP).forEach(function (key) { var q = D.idpP[key]; if (q.student_id === sid && q.score != null) vals.push(Number(q.score)); }); }
+  else if (k === 'english' || k === 'edu' || k === 'book') {
+    schMonths().forEach(function (p) { if (!D.scores[p.id]) return; var c = calcFor(sid, k, p.id); if (c.total != null) vals.push(c.total); });
+  } else return null;
+  return vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : null;
+}
+function schEff(r, k) { if (r[k] != null && r[k] !== '') return { v: Number(r[k]), auto: false }; var a = schAuto(r.student_id, k); return { v: a, auto: true }; }
+function schAvg(r) { var v = SCAV.map(function (k) { return schEff(r, k).v; }).filter(function (x) { return x != null; }); return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null; }
+function schCell(r, k) { var e = schEff(r, k); return e.v == null ? '' : String(Math.round(e.v * 10) / 10).replace('.', ','); }
 function schRows() {
   return D.sch.filter(function (r) { return r.term === S.schTerm; }).sort(function (a, b) {
     var ga = D.students[a.student_id] || {}, gb = D.students[b.student_id] || {};
@@ -2100,6 +2116,8 @@ function viewSchol() {
   var terms = [SCH_TERM]; D.sch.forEach(function (r) { if (terms.indexOf(r.term) < 0) terms.push(r.term); });
   if (S.schExtra && terms.indexOf(S.schExtra) < 0) terms.push(S.schExtra);
   if (!S.schTerm || terms.indexOf(S.schTerm) < 0) S.schTerm = SCH_TERM;
+  var miss = schMonths().filter(function (p) { return !D.scores[p.id]; });
+  if (miss.length && !S.schBusy) { S.schBusy = true; Promise.all(miss.map(function (p) { return loadScores(p.id); })).then(function () { S.schBusy = false; render(); }, function (e) { console.error(e); S.schBusy = false; }); }
   var rows = schRows(), have = {}; rows.forEach(function (r) { have[r.student_id] = 1; });
   var h = '<section class="card"><p class="kicker">' + sc('title') + '</p><p class="note">' + sc('hint') + '</p>' +
     '<label class="f">' + sc('term') + '<select class="t" data-s="term">' + terms.map(function (x) { return '<option' + (x === S.schTerm ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label>' +
@@ -2112,7 +2130,7 @@ function viewSchol() {
     rows.map(function (r, i) {
       var st = D.students[r.student_id] || {}, av = schAvg(r); sum += Number(r.amount) || 0;
       return '<tr><td>' + (i + 1) + '</td><td class="nm">' + esc(pname(r.student_id)) + '</td><td>' + (st.gender === 'M' ? sc('m') : sc('f')) + '</td><td>' + esc(GO[st.funding] || '—') + '</td><td>' + esc(st.course || '—') + '</td><td class="sp">' + esc(st.specialty || '') + '</td>' +
-        SCK.map(function (k) { return '<td><input class="t sc" inputmode="decimal" data-s="f" data-id="' + r.id + '" data-k="' + k + '" value="' + (r[k] == null ? '' : esc(String(r[k]).replace('.', ','))) + '"></td>'; }).join('') +
+        SCK.map(function (k) { var auto = schEff(r, k).auto; return '<td><input class="t sc' + (auto ? ' auto' : '') + '" inputmode="decimal" data-s="f" data-id="' + r.id + '" data-k="' + k + '" data-auto="' + (auto ? schCell(r, k) : '') + '" value="' + esc(schCell(r, k)) + '"></td>'; }).join('') +
         '<td class="av" id="schavg-' + r.id + '">' + (av == null ? '—' : fmt(av)) + '</td><td><input class="t sc am" inputmode="numeric" data-s="f" data-id="' + r.id + '" data-k="amount" value="' + (r.amount == null ? '' : r.amount) + '"></td>' +
         '<td><button type="button" class="ghost" data-s="rm" data-id="' + r.id + '" aria-label="' + esc(sc('rm')) + '">✕</button></td></tr>';
     }).join('') + '</tbody><tfoot><tr><td colspan="' + (6 + SCK.length + 1) + '" style="text-align:right;font-weight:700">' + sc('total') + '</td><td class="av" id="schsum">' + String(sum).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + '</td><td></td></tr></tfoot></table></div><p class="note">' + sc('cnt') + ': ' + rows.length + '</p><div><button type="button" class="ghost" data-s="copy">' + sc('copy') + '</button></div>';
@@ -2125,9 +2143,10 @@ document.addEventListener('change', async function (ev) {
   var id = Number(x.dataset.id), k = x.dataset.k, raw = x.value.trim().replace(',', '.').replace(/\s/g, ''), v = raw === '' ? null : Number(raw), isAmt = k === 'amount';
   if (v !== null && (isNaN(v) || v < 0 || (isAmt ? (v > 100000000 || Math.floor(v) !== v) : v > 100))) { toast(isAmt ? sc('badAmt') : sc('bad')); x.focus(); return; }
   var r = D.sch.filter(function (q) { return q.id === id; })[0]; if (!r) return;
+  if (x.classList.contains('auto') && x.value.trim() === x.dataset.auto) return;
   var o = {}; o[k] = v; var res = await sb.from('scholarships').update(o).eq('id', id);
   if (res.error) { toast(t('saveErr')); console.error(res.error); return; }
-  r[k] = v; var c = el('schavg-' + id); if (c) { var a = schAvg(r); c.textContent = a == null ? '—' : fmt(a); }
+  r[k] = v; if (v === null && !isAmt) { await loadSch(); render(); toast(t('saved')); return; } x.classList.remove('auto'); var c = el('schavg-' + id); if (c) { var a = schAvg(r); c.textContent = a == null ? '—' : fmt(a); }
   var sm = el('schsum'); if (sm) sm.textContent = String(schRows().reduce(function (t0, q) { return t0 + (Number(q.amount) || 0); }, 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   toast(t('saved'));
 });
@@ -2140,7 +2159,7 @@ document.addEventListener('click', async function (ev) {
   if (a === 'copy') {
     var txt = [['№', sc('fio'), sc('sex'), sc('go'), sc('course'), sc('spec')].concat(SCK.map(sc)).concat([sc('avg'), sc('amount')]).join('\t')].concat(schRows().map(function (r, i) {
       var st = D.students[r.student_id] || {}, av = schAvg(r);
-      return [i + 1, pname(r.student_id), st.gender === 'M' ? sc('m') : sc('f'), GO[st.funding] || '', st.course || '', st.specialty || ''].concat(SCK.map(function (k) { return r[k] == null ? '' : String(r[k]).replace('.', ','); })).concat([av == null ? '' : fmt(av), r.amount == null ? '' : r.amount]).join('\t');
+      return [i + 1, pname(r.student_id), st.gender === 'M' ? sc('m') : sc('f'), GO[st.funding] || '', st.course || '', st.specialty || ''].concat(SCK.map(function (k) { return schCell(r, k); })).concat([av == null ? '' : fmt(av), r.amount == null ? '' : r.amount]).join('\t');
     })).join('\n');
     try { await navigator.clipboard.writeText(txt); toast(sc('copied')); } catch (e) { toast(t('saveErr')); }
   }
