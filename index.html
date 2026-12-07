@@ -2279,7 +2279,8 @@ function tplKey(stu, dir) {
 }
 function tablesFor(stu, dir) {
   if (dir === 'sport' || dir === 'hobby') return D.idpT.filter(function (x) { return x.scope === 'student' && x.student_id === stu.id && x.direction === dir; });
-  var k = tplKey(stu, dir); return k ? D.idpT.filter(function (x) { return x.scope === 'template' && x.template_key === k; }) : [];
+  var own = D.idpT.filter(function (x) { return x.scope === 'student' && x.student_id === stu.id && x.direction === dir; });
+  var k = tplKey(stu, dir); return own.concat(k ? D.idpT.filter(function (x) { return x.scope === 'template' && x.template_key === k; }) : []);
 }
 function rowsOf(tid) { return D.idpR.filter(function (r) { return r.table_id === tid; }); }
 function progOf(sid, rid) { return D.idpP[sid + '|' + rid] || null; }
@@ -2330,6 +2331,7 @@ function idpRowForm(e) {
     '<div class="btns"><button type="button" class="solid pink" data-i="save">' + t('save') + '</button><button type="button" class="ghost" data-i="cancel">' + t('cancel') + '</button></div></div>';
 }
 function idpTableHtml(tb, ctx) {
+  if (tb.scope === 'template' && ctx.stu && ctx.content) { var c2 = {}; for (var kk in ctx) c2[kk] = ctx[kk]; c2.content = false; ctx = c2; }
   var ed = S.idpEdit, rows = rowsOf(tb.id), doneN = 0;
   if (ctx.stu) rows.forEach(function (r) { var p = progOf(ctx.stu.id, r.id); if (p && p.done) doneN++; });
   var h = '<section class="card idp-tb"><div class="hd">';
@@ -2358,7 +2360,7 @@ function viewIdp(stu, staffView) {
   var self = stu.id === S.uid && !staffView, dir = S.idpDir;
   if (IDPDIRS.indexOf(dir) < 0) dir = S.idpDir = 'subject';
   var grade = staffView && canGradeIdp(stu), tick = self || (staffView && S.admin);
-  var own = dir === 'sport' || dir === 'hobby', content = own && (self || (staffView && S.admin));
+  var own = dir === 'sport' || dir === 'hobby', content = (own && (self || (staffView && S.admin))) || ((dir === 'english' || dir === 'subject') && staffView && S.admin);
   var ctx = { stu: stu, grade: grade, tick: tick, content: content, dir: dir, staffView: staffView };
   var h = '<div class="seg scroll" role="group">' + IDPDIRS.map(function (d) { return '<button type="button" data-i="dir" data-v="' + d + '" aria-pressed="' + (dir === d) + '">' + ix(d) + '</button>'; }).join('') + '</div>';
   if (dir === 'subject') h += '<p class="idp-info">' + (stu.idp_subject ? ix('subjLine') + ': <b>' + esc(subjName(stu.idp_subject)) + '</b>' : ix('noSubject')) + '</p>';
