@@ -349,6 +349,13 @@ html[data-theme="light"] .lg-l { display: block !important; }
 #welcome .th-btn { border-color: var(--wm); color: var(--wt); }
 .top { gap: 8px; } .top .th-btn { margin-left: auto; }
 
+.sch-w { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+table.sch { border-collapse: collapse; width: 100%; min-width: 700px; font-size: 14px; }
+table.sch th, table.sch td { padding: 6px 8px; text-align: center; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.sch th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+table.sch td.nm { text-align: left; white-space: normal; min-width: 150px; font-weight: 600; }
+table.sch td.av { font-weight: 800; color: var(--accent-text, var(--accent)); }
+table.sch input.sc { width: 62px; text-align: center; padding: 8px 4px; }
 .w-dirbtn { text-align: left; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; width: 100%; transition: border-color .15s, transform .15s; }
 .w-dirbtn:hover { border-color: var(--wy); transform: translateY(-2px); }
 .w-dirbtn small { display: block; margin-top: 10px; color: var(--wy); font-size: 13px; font-weight: 700; }
@@ -952,7 +959,7 @@ function viewLogin() {
 function navKeys() {
   var me = D.students[S.uid];
   if (!isStaff()) return me ? cabinetTabs(me) : [];
-  var k = []; if (me) k.push('me'); k.push('grades'); if (S.admin) { k.push('students'); k.push('months'); k.push('schedule'); k.push('site'); }
+  var k = []; if (me) k.push('me'); k.push('grades'); if (S.admin) { k.push('students'); k.push('months'); k.push('schedule'); k.push('site'); k.push('schol'); }
   if (D.mSer.length) { if (!S.admin) k.push('schedule'); k.push('meet'); }
   if (S.admin || S.mg.length) k.push('om');
   if (S.admin || D.plans.length) k.push('plans');
@@ -1060,6 +1067,7 @@ function render() {
     else if (S.nav === 'meet') body = viewMeet();
     else if (S.nav === 'om') body = viewOm();
     else if (S.nav === 'plans') body = viewPlans();
+    else if (S.nav === 'schol' && S.admin) body = viewSchol();
   } else if (me2) {
     var tb2 = cabinetTabs(me2); if (tb2.indexOf(S.tab) < 0) S.tab = tb2[0];
     body = studentBody(me2, S.tab, false); showPeriod = ['book', 'edu', 'eng', 'spec', 'steps'].indexOf(S.tab) >= 0;
@@ -1078,7 +1086,7 @@ async function go() { try { await loadScores(S.period); } catch (e) { toast(t('l
 async function afterLogin(user) {
   S.uid = user.id; S.loggedIn = true; el('view').innerHTML = '<p class="note">' + t('loading') + '</p>';
   try { await loadAll(); } catch (e) { toast(t('loadErr')); console.error(e); }
-  await loadIdp(); await loadIdpFiles(); await loadMeet(); await loadNotes(); await loadCal(); await loadOm(); await loadPlans();
+  await loadIdp(); await loadIdpFiles(); await loadMeet(); await loadNotes(); await loadCal(); await loadOm(); await loadPlans(); if (S.admin) await loadSch();
   await loadCustomCover(); coverKey = null;
   var keys = navKeys(); S.nav = keys[0] || 'me'; S.tab = (D.students[S.uid] ? cabinetTabs(D.students[S.uid])[0] : 'schedule');
   render();
@@ -2055,6 +2063,73 @@ document.addEventListener('click', async function (ev) {
     if (!String(f.title || '').trim()) { toast(px('title')); return; }
     var row = { title: f.title.trim(), details: f.details || '', owner_id: f.owner_id || null, due_date: f.due_date || null };
     await done(S.plEdit.id ? await sb.from('plans').update(row).eq('id', S.plEdit.id) : await sb.from('plans').insert(Object.assign({ semester: S.plSem }, row)));
+  }
+});
+
+/* ===================== протокол о стипендиях (админ) ===================== */
+var SC = {
+  ru: { schol: 'Стипендии', title: 'Протокол о стипендиях', hint: 'Итоговые оценки стипендиатов. Нажмите на число, чтобы изменить: сохраняется сразу.', term: 'Семестр', newTerm: 'Новый семестр', newTermPh: 'напр. 2027-2028 · 1 семестр', mk: 'Создать',
+    fio: 'ФИО', grp: 'Группа', book: 'Книга', edu: 'Предмет', english: 'Англ.', idp: 'IDP', avg: 'Среднее', add: '+ Добавить стипендиата', pick: '— выберите студента —', empty: 'Стипендиатов пока нет. Добавьте из списка.', copy: 'Скопировать для Excel', copied: 'Скопировано', rm: 'Убрать', bad: 'Число от 0 до 100', cnt: 'Стипендиатов' },
+  kk: { schol: 'Шәкіртақы', title: 'Шәкіртақы хаттамасы', hint: 'Шәкіртақы иелерінің қорытынды бағалары. Санды басып өзгертіңіз: бірден сақталады.', term: 'Семестр', newTerm: 'Жаңа семестр', newTermPh: 'мыс. 2027-2028 · 1 семестр', mk: 'Құру',
+    fio: 'ТАӘ', grp: 'Топ', book: 'Кітап', edu: 'Пән', english: 'Ағыл.', idp: 'IDP', avg: 'Орташа', add: '+ Шәкіртақы иесін қосу', pick: '— студентті таңдаңыз —', empty: 'Шәкіртақы иесі әзірге жоқ. Тізімнен қосыңыз.', copy: 'Excel үшін көшіру', copied: 'Көшірілді', rm: 'Алып тастау', bad: '0-ден 100-ге дейін сан', cnt: 'Шәкіртақы иелері' }
+};
+function sc(k) { return SC[S.lang][k]; }
+I18N.ru.schol = SC.ru.schol; I18N.kk.schol = SC.kk.schol;
+ICONS.schol = '<path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M7 10.5V15c0 1.4 2.2 3 5 3s5-1.6 5-3v-4.5"/><path d="M21 7.5V13"/>';
+var SCH_TERM = '2026-2027 · 1 семестр';
+D.sch = []; S.schTerm = null; S.schExtra = null;
+async function loadSch() { try { D.sch = await fetchAll('scholarships', function (q) { return q.order('id'); }); } catch (e) { console.error(e); D.sch = []; } }
+var SCK = ['book', 'edu', 'english', 'idp'];
+function schAvg(r) { var v = SCK.map(function (k) { return r[k]; }).filter(function (x) { return x != null && x !== ''; }).map(Number); return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null; }
+function schRows() {
+  return D.sch.filter(function (r) { return r.term === S.schTerm; }).sort(function (a, b) {
+    var ga = D.students[a.student_id], gb = D.students[b.student_id];
+    var na = (ga && groupName(D.mgroups, ga.mentor_group_id)) || '~', nb = (gb && groupName(D.mgroups, gb.mentor_group_id)) || '~';
+    return na.localeCompare(nb, 'ru') || pname(a.student_id).localeCompare(pname(b.student_id), 'ru');
+  });
+}
+function viewSchol() {
+  var terms = [SCH_TERM]; D.sch.forEach(function (r) { if (terms.indexOf(r.term) < 0) terms.push(r.term); });
+  if (S.schExtra && terms.indexOf(S.schExtra) < 0) terms.push(S.schExtra);
+  if (!S.schTerm || terms.indexOf(S.schTerm) < 0) S.schTerm = SCH_TERM;
+  var rows = schRows(), have = {}; rows.forEach(function (r) { have[r.student_id] = 1; });
+  var h = '<section class="card"><p class="kicker">' + sc('title') + '</p><p class="note">' + sc('hint') + '</p>' +
+    '<label class="f">' + sc('term') + '<select class="t" data-s="term">' + terms.map(function (x) { return '<option' + (x === S.schTerm ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label>' +
+    '<div class="btns"><input class="t" id="schnew" placeholder="' + esc(sc('newTermPh')) + '" style="flex:1;min-width:160px"><button type="button" class="ghost" data-s="newterm">' + sc('mk') + '</button></div></section>';
+  var cand = Object.keys(D.students).filter(function (id) { return !have[id] && D.students[id].status !== 'left'; }).sort(function (a, b) { return pname(a).localeCompare(pname(b), 'ru'); });
+  h += '<div class="btns"><select class="t" id="schpick" style="flex:1;min-width:200px"><option value="">' + sc('pick') + '</option>' + cand.map(function (id) { return '<option value="' + id + '">' + esc(pname(id)) + '</option>'; }).join('') + '</select><button type="button" class="solid pink" data-s="add">' + sc('add') + '</button></div>';
+  if (!rows.length) return h + '<p class="note">' + sc('empty') + '</p>';
+  h += '<div class="sch-w"><table class="sch"><thead><tr><th>№</th><th>' + sc('fio') + '</th><th>' + sc('grp') + '</th>' + SCK.map(function (k) { return '<th>' + sc(k) + '</th>'; }).join('') + '<th>' + sc('avg') + '</th><th></th></tr></thead><tbody>' +
+    rows.map(function (r, i) {
+      var st = D.students[r.student_id], g = st ? groupName(D.mgroups, st.mentor_group_id) : null, av = schAvg(r);
+      return '<tr><td>' + (i + 1) + '</td><td class="nm">' + esc(pname(r.student_id)) + '</td><td>' + esc(g || '—') + '</td>' +
+        SCK.map(function (k) { return '<td><input class="t sc" inputmode="decimal" data-s="f" data-id="' + r.id + '" data-k="' + k + '" value="' + (r[k] == null ? '' : esc(String(r[k]).replace('.', ','))) + '"></td>'; }).join('') +
+        '<td class="av" id="schavg-' + r.id + '">' + (av == null ? '—' : fmt(av)) + '</td><td><button type="button" class="ghost" data-s="rm" data-id="' + r.id + '" aria-label="' + esc(sc('rm')) + '">✕</button></td></tr>';
+    }).join('') + '</tbody></table></div><p class="note">' + sc('cnt') + ': ' + rows.length + '</p><div><button type="button" class="ghost" data-s="copy">' + sc('copy') + '</button></div>';
+  return h;
+}
+document.addEventListener('change', async function (ev) {
+  var x = ev.target; if (!x.dataset || !S.admin) return;
+  if (x.dataset.s === 'term') { S.schTerm = x.value; render(); return; }
+  if (x.dataset.s !== 'f') return;
+  var id = Number(x.dataset.id), k = x.dataset.k, raw = x.value.trim().replace(',', '.'), v = raw === '' ? null : Number(raw);
+  if (v !== null && (isNaN(v) || v < 0 || v > 100)) { toast(sc('bad')); x.focus(); return; }
+  var r = D.sch.filter(function (q) { return q.id === id; })[0]; if (!r) return;
+  var o = {}; o[k] = v; var res = await sb.from('scholarships').update(o).eq('id', id);
+  if (res.error) { toast(t('saveErr')); console.error(res.error); return; }
+  r[k] = v; var c = el('schavg-' + id); if (c) { var a = schAvg(r); c.textContent = a == null ? '—' : fmt(a); } toast(t('saved'));
+});
+document.addEventListener('click', async function (ev) {
+  var b = ev.target.closest('[data-s]'); if (!b || !S.admin || b.tagName === 'SELECT' || b.tagName === 'INPUT') return; var a = b.dataset.s;
+  if (a === 'newterm') { var v = el('schnew').value.trim(); if (!v) return; S.schTerm = v; S.schExtra = v; render(); return; }
+  if (a === 'add') { var sid = el('schpick').value; if (!sid) return; var res = await sb.from('scholarships').insert({ term: S.schTerm, student_id: sid }); if (res.error) { toast(t('saveErr')); console.error(res.error); return; } await loadSch(); render(); return; }
+  if (a === 'rm') { var d = await sb.from('scholarships').delete().eq('id', Number(b.dataset.id)); if (d.error) { toast(t('saveErr')); return; } await loadSch(); render(); return; }
+  if (a === 'copy') {
+    var txt = [[sc('fio'), sc('grp')].concat(SCK.map(sc)).concat([sc('avg')]).join('\t')].concat(schRows().map(function (r, i) {
+      var st = D.students[r.student_id], av = schAvg(r);
+      return [i + 1 + '. ' + pname(r.student_id), (st && groupName(D.mgroups, st.mentor_group_id)) || ''].concat(SCK.map(function (k) { return r[k] == null ? '' : String(r[k]).replace('.', ','); })).concat([av == null ? '' : fmt(av)]).join('\t');
+    })).join('\n');
+    try { await navigator.clipboard.writeText(txt); toast(sc('copied')); } catch (e) { toast(t('saveErr')); }
   }
 });
 
